@@ -3,12 +3,14 @@ function [jiddata] = getjiddata(sourcefolder)
 % of the data in a single variable
 % 
 % Usage:
+%
 % [jiddata] = getjiddata(sourcefolder)
 %
 % Input:
 % 
 % sourcefolder = a filepath (string) to a folder containing .mat files with
-%                JID data
+%   JID data
+% 
 % Output: 
 %
 % jiddata = a struct array with length = number of found JID data files. 

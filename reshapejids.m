@@ -10,20 +10,20 @@ function [shapedjids] = reshapejids(jiddst)
 % Input:
 % 
 % jiddst = A nested cell array containing chunked DST data for each participant.
-%          Each cell array within has dimensions nrow = number of identified DST
-%          and ncol = number of control time series + 1 containing chunked daily
-%          50x50 JIDs
+%   Each cell array within has dimensions rows = number of identified DST
+%   and columns = number of control time series + 1 containing chunked daily
+%   50x50 JIDs
 %
 % Output: 
 %
-% shapedjids = a cell array with nrow = 2500 for each pixel of the JID and
-% ncol = number of participants that contains matrices with nrow = length
-% of chunked time series and ncol = number of controls + 1.
+% shapedjids = a cell array with rows = 2500 for each pixel of the JID and
+%   columns = number of participants that contains matrices with nrow = length
+%   of chunked time series and ncol = number of controls + 1.
 %
 % Matija Čuljak, 2024
 
 for i = 1:length(jiddst)
-    % Iterate Through all participants
+    % Iterate through each participant
     tmp_par = jiddst{i};
     tmp_cell = [];
     for j = 1:length(tmp_par(:,1))
@@ -46,9 +46,9 @@ for i = 1:length(jiddst)
                 tmp_joined = [tmp_joined, tmp_shaped];
 
             end
-            % Now reshape to get cell array of 2500 x number of conrols 
+            % Now reshape to get cell array of 2500 x number of controls 
             % cell array for each chunked series
-            tmp_celled = mat2cell(tmp_joined,[ones(1,2500)],[31 31 31 31 31]);
+            tmp_celled = mat2cell(tmp_joined,[ones(1,2500)],[repelem(length(tmp_chunk),length(tmp_dst))]);
 
             for l = 1:length(tmp_celled)
                 % Concatinate the columns for the DST and controls for each
@@ -56,6 +56,7 @@ for i = 1:length(jiddst)
                 tmp_cat{l} = cat(1, tmp_celled{l,:})';
 
             end
+            % Store reshaped data for identified DST transition point
             tmp_cell{j} = tmp_cat';
             
         else
@@ -64,9 +65,11 @@ for i = 1:length(jiddst)
 
         end
     end
-
+    % Store all reshaped data for participant
     shapedjids{i} = tmp_cell;
-
+    
 end
+
+clear tmp* i j k
 
 end

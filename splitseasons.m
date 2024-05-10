@@ -1,7 +1,7 @@
 function [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputfolder)
-% Takes a nested cell array containing time series chunked around DST and controls from previous
-% months and seperates them in to spring DST transition points and autumn
-% DST transition points. Additionally exports the data depending on whether
+% Takes a nested cell array containing time series chunked around DST transition points and 
+% controls and seperates them in to spring DST transition points and autumn
+% DST transition points. Also exports the data depending on whether
 % it is JID data (nested cell array) or sleep data.
 %
 % Usage:
@@ -9,24 +9,24 @@ function [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputf
 %
 % Input:
 % shapeddata = A nested cell array with length = number of participants,
-%              contains either nested cell array with 2500 x Number of 
-%              identified DST points or cell array with 1 x number of 
-%              identified DST points sleep data.
+%   contains either nested cell array with 2500 x Number of 
+%   identified DST points or cell array with 1 x number of 
+%   identified DST points sleep data.
 %
 % seasons = a cell array with length = number of participants with cells
-%           length = number of identified DST points, with value 1 if DST
-%           transition point occured in spring and 0 if it occured in autumn.
+%   length = number of identified DST points, with value 1 if DST
+%   transition point occured in spring and 0 if it occured in autumn.
 %
 % outputfolder = a folder path (string) where the spring and autumn
-%                datasets will be exported to
+%   datasets will be saved
 %
 % Output:
 %
 % springdataset = a nested cell array with length = total number of
-%                 identified spring DST transition points in dataset
+%   identified spring DST transition points in dataset
 %
 % autumndataset = a nested cell array with length = total number of
-%                 identified autumn DST transition points in dataset
+%   identified autumn DST transition points in dataset
 %
 % Matija Čuljak, 2024
 
@@ -36,38 +36,51 @@ autumndataset = [];
 
 % loop through each participant
 for i = 1:length(shapeddata)
-    
+    tmp_springpar = [];
+    tmp_autumnpar = [];
     tmp_par = shapeddata{i};
     tmp_seasons = seasons{i};
 
-    % loop through all identified DST transition points
+    % loop through all identified DST transition points and sort in to
+    % spring (March) or autumn (October)
     for j = 1:length(tmp_par)
         
         if (tmp_seasons(j) == 1 && ~isempty(tmp_par{j}))
             
-            springdataset = [springdataset tmp_par(j)];
+            tmp_springpar = [tmp_springpar tmp_par(j)];
 
         elseif (tmp_seasons(j) == 0 && ~isempty(tmp_par{j}))
 
-            autumndataset = [autumndataset tmp_par(j)];
+            tmp_autumnpar = [tmp_autumnpar tmp_par(j)];
         
         end
         
     end
-
-end
-
-% Check if data nested and if so unnest and export as JID
-if iscell(springdataset{1})
-    springdataset = horzcat(springdataset{:});
-    autumndataset = horzcat(autumndataset{:});
-    save 'jids_spring.mat' springdataset
-    save 'jids_autumn.mat' autumndataset
-else
-    % Otherwise export as sleep data
-    save 'sleep_spring.mat' springdataset
-    save 'sleep_autumn.mat' autumndataset
-
+    
+    % Now, if participant has identified spring DST points, 
+    % check whether time series are nested (JIDs) and save the results.
+    if ~isempty(tmp_springpar)
+    
+        springdataset{i} = tmp_springpar;
+        if iscell(tmp_springpar{1})
+            tmp_springpar = horzcat(tmp_springpar{:});
+            save(['JID_Spring_' num2str(i) '.mat'], 'tmp_springpar')
+        else
+            save(['Sleep_Spring_' num2str(i) '.mat'], 'tmp_springpar')
+        end
+        
+    end
+    % Do the same for autumn DST points
+    if ~isempty(tmp_autumnpar)
+        autumndataset{i} = tmp_autumnpar;
+        if iscell(tmp_autumnpar{1})
+            tmp_autumnpar = horzcat(tmp_autumnpar{:});
+            save((['JID_Autumn_' num2str(i) '.mat']), 'tmp_autumnpar')
+        else
+            save((['Sleep_Autumn_' num2str(i) '.mat']), 'tmp_autumnpar')
+        end
+    end
+    
 end
 
 clear i j tmp*

@@ -1,51 +1,76 @@
-runcausalimpact <- function(datapath,intpoint) {
-  # Imports a Matlab cell array with number of columns = number of participants
-  # and number of rows = number of variables, with each cell containing an array of
-  # 5 time series arranged in columns.The first time series is the 
-  # DST intervention point, and the rest are controls from previous months.Outputs
-  # the results of causal impact.
+runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
+  # Takes a file path (string) for a folder containing .mat files with DST time series
+  # that are either occurring in spring (march) or autumn(October) as well as
+  # either have daily sleep time data or daily JID data. Runs all of the data
+  # through causalimpact and exports the results in an outputfolder. The intervention
+  # point (DST transition point) is determined by intpoint. 
+  # 
+  # Usage:
+  #
+  # runcausalimpact(sourcefolder,outputfolder,intpoint)
+  #
   # Inputs:
-  # datapath, the file path of the .mat cell array in the form of a character
-  # (string) variable 
-  # intpoint, the intervention time point which is used for the causalimpact 
-  # analysis
+  #
+  # sourcefolder = file path of folder containing DST data in the form of a string
+  # 
+  # intpoint =  index of the intervention time point (DST transition point) which
+  #   is used for the causalimpact 
+  #   analysis (integer)
+  #
   # Outputs:
-  # returns the summary statistics and time series causal impact results 
-  # in the form of a nested R list
-  # Dependencies: 
-  # requires the CausalImpact and R.matlab libraries
+  #
+  # for every DST data file found, exports the summary statistics as well as model
+  # time series of causal inference analysis
+  #
+  # Requires the CausalImpact and R.matlab libraries
+  #
+  # Matija Čuljak, 2024
   
   impactresults <- list()
   
   # Import the .mat data
-  imported_data <- readMat(datapath)
-  data <- imported_data[[1]]
+  setwd(sourcefolder)
+  files <- list.files(pattern=".mat*")
   
-  # Iterate through each participant (field)
-  for (i in 1:ncol(imported_data[[1]]))
+  # Iterate through each file/participant
+  for (n in 1:length(files))
   {
-    for (j in 1:nrow(imported_data[[1]]))
+  setwd(sourcefolder)
+  pardata <- readMat(files[n])
+  
+  # Iterate through each variable (row) for each found DST (column) of participant
+  for (i in 1:ncol(pardata[[1]]))
+  {
+    for (j in 1:nrow(pardata[[1]]))
     {
       
-    # Extract data for participant i, variable j
-    x <- data[[j,i]]
-    x <- x[[1]]
+    # Extract data for DST i, variable j
+    pardata <- pardata[[i]][[j]]
+    pardata <- pardata[[1]]
     
     # Determine pre and post intervention periods
     pre.period <- c(1,intpoint-1)
-    post.period <- c(intpoint,nrow(x))
+    post.period <- c(intpoint,nrow(pardata))
     
-    # Run causal inference and store results in nested list
-    impact <- CausalImpact(x, pre.period, post.period)
+    # Run causal inference
+    impact <- CausalImpact(pardata, pre.period, post.period)
     
+    # Store the summary statistics, estimated time-series and summary descriptions
+    if (is.null(impact$summary))
+    {
+      impact$summary = NaN;
+    }
     
-    impactresults <- append(impactresults,list(impact))
+    impactresults <- append(impactresults, list(summary = impact$summary,series = impact$series))
     
     }
   }
   
-  return (impactresults)
-
+  # Export participant results
+  setwd(outputfolder)
+  filename <- paste("Causalresults_", files[n] , sep = "")
+  writeMat(filename,impactresults = impactresults)
+  }
 }
 
 

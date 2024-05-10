@@ -1,45 +1,51 @@
-function[dstinfo] = getdstinfo(dailyseries,ncontrol)
+function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
 % Takes a cell array with one cell per participant containing dates of daily 
 % smartphone recordings and outputs a cell array containig the sample
 % indices of each DST transition point, the dates of the transition points,
 % a binary indicating if transitions are in spring (1) or fall (0), as well
-% as indices of time points (number of controls = ncontrol)
-% to be used as controls (1 month prior to DST).
+% as indices of time points from surrounding months to be used as controls
+% (number of controls = length of contorls vector)
+%
 %
 % Usage:
 %
-% [dstinfo] = getdstinfo(dailyseries,ncontrol)
+% [dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
 %
 % Input: 
 %
-% dailyseries* = a vertical cell array containing a time series 
-%               of daily datetime corresponding to each daily sample
+% dailyseries = a vertical cell array containing a time series 
+%   of daily datetime corresponding to each daily sample
 %
-% ncontrol = number of control indices to be extracted from the time series
+% controls = a vector containing intiger values with length = number of 
+%   controls to extract with each. Each value in the vector determines how
+%   many calendar months (rounded to nearest sunday) a control will be from DST.
+%   Negative values will subtract calendar months while positive values
+%   will add them.
 %
 % Output: 
 %
-% dstinfo = a cell array with length = number of participants containing the
-% following columns:
+% All output variables are cell arrays with length = number of
+% participants.
 %
-% dstinfoindex = the indices (in terms of recording days) at which
-%                DST transitions took place.
+% dstidx = each cell contains the indices (in terms of recording days) 
+%   at which DST transitions took place.
 %
-% dstinfoseason = For each detected dst index, shows whether the transition
-%                 point is in March (1) or October (0)
+% conidx = each cell contains the indices of days surrounding DST points to be used as
+%   controls, with rows = number of identified DST point and columns =
+%   number of controls.
 %
-% dstinfodate = For each DST transition, gives a datetime variable showing the
-%               exact date and time of the dst transitions
+% dstseason = For each detected dst transition index, shows whether the transition
+%   point took place in March (1) or October (0)
 %
-% dstconidx = the indices of days prior to DST points to be used as
-%             controls 
+% dstdate = For each DST transition, gives a datetime variable showing the
+%   exact date of the DST transition point.
+%
 %
 % Matija Čuljak, 2024
 
-% Input = dateseries
+% Loop through all participants
 for i = 1:length(dailyseries)
 
-    % Convert to datetime with correct region 
     tmp_dates = dailyseries{i};
     
     % Get DST info
@@ -51,6 +57,7 @@ for i = 1:length(dailyseries)
     tmp_dstseason = [];
     tmp_conindex = [];
     
+    % Loop through all identified DST points to obtain season and controls
     for n = 1:length(tmp_dstindex)
         % Mark whether DST transiton is onset or offset
         if month(tmp_dstdate(n)) == 3
@@ -59,29 +66,35 @@ for i = 1:length(dailyseries)
             tmp_dstseason(n) = 0; % October DST shift = 0
         end
         
-        % Now get the control series index points
-        if ncontrol >= 1
-            for j = 1:ncontrol
-                % Subtract calendar month from DST point per control
-                tmp_condate = tmp_dstdate(n) - calmonths(j);
+        % Now  loop through controls (if any)
+        if length(controls) >= 1
+            for j = 1:length(controls)
+                % Subtract or add calendar month from DST point per control
+                if controls(j) < 0
+                    tmp_condate = tmp_dstdate(n) - calmonths(abs(controls(j)));
+                elseif controls(j) > 0
+                    tmp_condate = tmp_dstdate(n) + calmonths(abs(controls(j)));
+                end
                 % If the day of the week is not sunday, shift date to nearest
                 if weekday(tmp_condate) ~= 1
                     tmp_condate = dateshift(tmp_condate,'dayofweek','Sunday','nearest');
                 end
                 % Find index of control date and store
-                tmp_conidx = find(tmp_dates == tmp_condate);
+                tmp_conidx = find(floor(datenum(tmp_dates)) == floor(datenum(tmp_condate)));
                 tmp_conindex{n,j} = tmp_conidx;
             end
         end
+
     end
 
-    dstinfo{i,1} = tmp_dstindex;
-    dstinfo{i,2} = tmp_dstdate;
-    dstinfo{i,3} = tmp_dstseason;
-    dstinfo{i,4} = tmp_conindex;
+    % Store data for all participants
+    dstidx{:,i} = tmp_dstindex;
+    conidx{:,i} = tmp_conindex;
+    dstseason{:,i} = tmp_dstseason;
+    dstdate{:,i} = tmp_dstdate;
 
 end
 
-clear tmp* i n
+clear tmp* i j n
 
 end

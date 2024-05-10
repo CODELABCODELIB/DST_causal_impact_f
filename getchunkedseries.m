@@ -1,6 +1,7 @@
 function[chunkedseries] = getchunkedseries(tseries,dstidx,conidx,basedays)
-% Function which symetrically chunks time series around identified dst 
-% points.inputD
+% Function which symetrically chunks time series around identified DST 
+% points and controls from surrounding months using a set number of base
+% days
 %
 % Usage:
 %
@@ -8,42 +9,43 @@ function[chunkedseries] = getchunkedseries(tseries,dstidx,conidx,basedays)
 %
 % Input:
 % 
-% tseries* = a cell column contaning time series data with 
-%            length = number of participants
+% tseries = a cell column contaning time series data with 
+%   length = number of participants
 %
-% dstidx* = a cell column of same length as tseries containing the indices
-%           for identified DST transition points in the time series
+% dstidx = a cell column of same length as tseries containing the indices
+%   for identified DST transition points in the time series
 %
-% condidx* = a cell column of same length as tseries containing the indices
-%           for control points in the time series with dimensions (#
-%           of DST points x # of covariates)
+% condidx = a cell column of same length as tseries containing the indices
+%   for control points in the time series with rows =
+%   number of DST points and columns = number of controls
 %
-% basedays* = the number of days to use before and after a dst transition
-%             in the chunking of the time series
+% basedays = the number of days to use before and after a dst transition
+%   in the chunking of the time series
 %
 % Output: 
 %
-% chunkedseries = a cell array containing time series data from tseries 
-%                 chunked around DST transition points and controls from
-%                 previous months with dimensions (number of DST transition
-%                 points x number of controls + 1)
+% chunkedseries = a cell array with length the same as tseries
+%   containing time series data from tseries chunked around DST transition 
+%   points and controls from previous months. Each cell has rows = number of
+%   DST transition points foun and columns = number of controls + 1
 %
 % Matija Čuljak, 2024
 
-% Iterate through all participants
+% Iterate through all participants in tseries
 for i = 1:length(tseries)
     
     tmp_chunked = [];
+    % Store participant dst and control data
     tmp_ts = tseries{i};
     tmp_dstidx = dstidx{i};
-    tmp_conidx = conidx{i,:};
-    
+    tmp_conidx = conidx{i};
+
     % Iterate through all identified DST points
     for j = 1:length(tmp_dstidx)
-        
+
         skiprest = false; 
-        
-        if ~isempty(tmp_dstidx)
+        % If participant has any DST transition points, loop through them
+        if ~isempty(tmp_dstidx) 
             
             tmp_idexs = [tmp_dstidx(j) tmp_conidx{j,:}];
             
@@ -66,7 +68,7 @@ for i = 1:length(tseries)
 
         else
 
-        chunkedseries{i} = nan;
+            chunkedseries{i} = nan;
 
         end
 
