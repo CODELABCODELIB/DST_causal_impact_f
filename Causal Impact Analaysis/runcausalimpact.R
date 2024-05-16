@@ -61,8 +61,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
       
       for (j in 1:nrow(par))
       {
-      
-        print(c(i,j))
+        
         # Extract data for DST i, variable j
         pardata <- par[[j,i]][[1]]
     
