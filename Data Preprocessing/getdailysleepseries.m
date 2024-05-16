@@ -40,12 +40,15 @@ for i = 1:length(tmp_filenames)
 
     % Load in file for participant
     tmp_sleepdata = importdata(tmp_filenames{i}); 
-
+ if ~isempty(tmp_sleepdata.Sleep_UTC)
     % Get daily sleep duration using offest time of d
     tmp_dailysleep = single(getdailysleepdur(tmp_sleepdata, d));
     
     % Store result
     sleeptimeseries{i,:} = tmp_dailysleep;
+ else
+     continue
+ end
 
 end
 

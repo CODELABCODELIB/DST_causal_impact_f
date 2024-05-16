@@ -47,6 +47,7 @@ for i = 1:length(dailyseries)
 
     tmp_dates = dailyseries{i};
     
+    if ~isempty(tmp_dates)
     % Get DST info
     tmp_dstID = isdst(tmp_dates); % mark which samples are in summer or winter time
     tmp_dstmarks = abs(diff(tmp_dstID)); % locate dst transition points
@@ -100,6 +101,9 @@ for i = 1:length(dailyseries)
     conidx{:,i} = tmp_conindex;
     dstseason{:,i} = tmp_dstseason;
     dstdate{:,i} = tmp_dstdate;
+    else
+        continue
+    end
 
 end
 

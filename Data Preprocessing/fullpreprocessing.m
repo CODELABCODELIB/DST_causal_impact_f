@@ -48,6 +48,16 @@ function [sleepspringdata, sleepautumndata, jidspringdata, jidautumndata] = full
 %
 % jidautumndataset = same as above, but for JID data occuring in autumn.
 %
+% Log run 16/05/2024 codelabgamma 
+% functionpath = 'G:\GitHub\Paper_specific\DST_causal_impact_f\Data Preprocessing';
+% sourcefolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024';
+% outputfolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024_out';
+% sleepbuffer = 8; 
+% controls = [-1 -2 1 2]; % surrounding 4 days
+% chunkdays = 15; % days surrounding event  
+%
+%
+% 
 % Matija Čuljak, 2024
 
 % Add folder path containing functions
