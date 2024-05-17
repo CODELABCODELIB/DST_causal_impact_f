@@ -102,23 +102,23 @@ jiddates = getdailyjiddates(jiddata);
 
 
 %Temporary code to shorten the daily JIDs to their Ndays of recording
-for i = 1:length(jiddata)
-   
-  tmp_jid = jiddata{i}.JID;
-    
-   for j = 1:jiddata{i}.NDays
-    
-      tmp_djid{j} = tmp_jid{j};
-   end
+% for i = 1:length(jiddata)
+% 
+%   tmp_jid = jiddata{i}.JID;
+% 
+%    for j = 1:jiddata{i}.NDays
+% 
+%       tmp_djid{j} = tmp_jid{j};
+%    end
+% 
+%    djid{i} = tmp_djid;
+% 
+% clear tmp_djid
+% 
+% 
+% end
 
-   djid{i} = tmp_djid;
-    
-clear tmp_djid
-
-
-end
-
-clear tmp* i j
+%clear tmp* i j
 
 
 
