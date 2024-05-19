@@ -100,28 +100,6 @@ jiddates = getdailyjiddates(jiddata);
 % Extract DST information for daily JIDs
 [jiddstidx, jidconidx, jidstseason, jidstdate] = getdstinfo(jiddates,controls);
 
-
-%Temporary code to shorten the daily JIDs to their Ndays of recording
-for i = 1:length(jiddata)
-   
-  tmp_jid = jiddata{i}.JID;
-    
-   for j = 1:jiddata{i}.NDays
-    
-      tmp_djid{j} = tmp_jid{j};
-   end
-
-   djid{i} = tmp_djid;
-    
-clear tmp_djid
-
-
-end
-
-clear tmp* i j
-
-
-
 % Extract daily JIDs chunked around DST points
 [jidseries, jidfilterinfo] = getchunkedseries(djid,jiddstidx,jidconidx,chunkdays);
 
