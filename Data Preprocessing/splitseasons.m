@@ -70,9 +70,12 @@ for i = 1:length(shapeddata)
 
         if iscell(tmp_springpar{1}) % If nested (JID), concatinate columns
             tmp_springpar = horzcat(tmp_springpar{:});
+            save(['Spring_' filenames], 'tmp_springpar')
+        else
+            save(['Spring_' filenames{i}], 'tmp_springpar')
         end
         
-        save(['Spring_' filenames{i}], 'tmp_springpar')
+        
     end
 
     % Do the same for autumn DST transition points
@@ -82,9 +85,12 @@ for i = 1:length(shapeddata)
 
         if iscell(tmp_autumnpar{1})
             tmp_autumnpar = horzcat(tmp_autumnpar{:});
+            save((['Autumn_' filenames]), 'tmp_autumnpar')
+        else
+            save((['Autumn_' filenames{i}]), 'tmp_autumnpar')
         end
 
-        save((['Autumn_' filenames{i}]), 'tmp_autumnpar')
+        
     end
 
 end
