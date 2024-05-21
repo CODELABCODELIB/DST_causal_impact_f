@@ -1,4 +1,4 @@
-runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
+runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   # Takes a file path (string) for a folder containing .mat files containing either sleep
   # time or JID data chunked around either spring (march) or autumn (october) DST transition points.
   # Runs all of the data through causalimpact and exports the results in an outputfolder. The intervention
@@ -14,7 +14,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
   #   around DST points and surrounding months (string)
   # 
   # intpoint =  index of the intervention time point (DST transition point) which
-  #   is used for the causalimpact analysis (integer)
+  #   is used for the causal impact analysis (integer)
   #
   # Outputs:
   #
@@ -22,12 +22,12 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
   #   output of causal impact analysis as .mat file containing the following fields:
   #
   #
-  # seriesresults = a matrix contining causal impact series output with 
+  # seriesresults = a matrix containing causal impact series output with 
   #   nrow = length of DST chunk * number of variables
   #   and ncol = 14 * number of DST transition points participant has 
   #   for given season.
   #
-  # summaryresults = a matrix contining causal impact summary statistics output with 
+  # summaryresults = a matrix containing causal impact summary statistics output with 
   #   nrow = 2 * number of variables and ncol = 15 * number of DST 
   #   transition points participant has 
   #   for given season.
@@ -88,9 +88,13 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint) {
         summaryresults <- rbind(summaryresults, summaryres)
         seriesresults <- rbind(seriesresults, seriesres)
         
+        if (printprogress)
+        {
+          print(paste0("Causal Inference run participant ", n, " of ", length(files), ", DST ",i, " of ", ncol(par), " variable ", j, " of ", nrow(par)))
+        }
       }
       
-      # Horizontally bind the columns for each identified DST from participant
+      # Store results for participant
        summarypar[[i]] = summaryresults
        seriespar[[i]] = seriesresults
     }

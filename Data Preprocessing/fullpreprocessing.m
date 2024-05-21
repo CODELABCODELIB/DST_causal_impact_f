@@ -1,4 +1,4 @@
-function [sleepspringdata, sleepautumndata, jidspringdata, jidautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,functionpath,sourcefolder,outputfolder,printprogress)
+function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,functionpath,sourcefolder,outputfolder,printprogress)
 % Runs the entire preprocessing step for sleep and JID data, taking
 % a datatype to process (sleep, JID or all) folder path for the processing
 % functions, a source folder where the raw tapigraphy sleep and JID data are,
@@ -10,7 +10,7 @@ function [sleepspringdata, sleepautumndata, jidspringdata, jidautumndata] = full
 %
 % Usage:
 %
-% [sleepspringdata, sleepautumndata, jidspringdata, jidautumndata] = fullpreprocessing(functionpath,sourcefolder,outputfolder,sleepbuffer,controls,chunkdays)
+% [sleepspringdata, sleepautumndata] = fullpreprocessing(functionpath,sourcefolder,outputfolder,sleepbuffer,controls,chunkdays)
 %
 % Input:
 % 
@@ -48,10 +48,8 @@ function [sleepspringdata, sleepautumndata, jidspringdata, jidautumndata] = full
 % sleepautumndataset = same as above, but with DST transitions occuring in
 %   autumn.
 %
-% jidpringdataset = same as above, but for JID data with DST transitions
-%   occuring in spring
-%
-% jidautumndataset = same as above, but for JID data occuring in autumn.
+% *Final JID datasets are not used as output variables due to their high memory
+% usage
 %
 % Log run 16/05/2024 codelabgamma 
 % functionpath = 'G:\GitHub\Paper_specific\DST_causal_impact_f\Data Preprocessing';
@@ -137,7 +135,7 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
         jidshaped = reshapejids(jidseries);
 
         % Split Datasets in to spring and autumn and export to output folder
-        [jidspringdata, jidautumndata] = splitseasons(jidshaped,jiddstseason,outputfolder,jidfilenames{i});
+        splitseasons(jidshaped,jiddstseason,outputfolder,jidfilenames{i});
 
         % Store filtering info
         jiddstinfo(i,1) = jiddstidx; jiddstinfo(i,2) = jidconidx;
