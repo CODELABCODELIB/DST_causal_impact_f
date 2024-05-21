@@ -1,2 +1,4 @@
-# Ignore all .asv files (MATLAB temporary file)
+# Ignore all .asv files (MATLAB temp file)
 *.asv
+# Ignore all .Rhistory files (R temp file)
+Causal Impact Analaysis/.Rhistory
