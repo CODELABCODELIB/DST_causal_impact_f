@@ -50,7 +50,7 @@ for i = 1:length(jiddst)
                 tmp_chunk = tmp_dst{k};
 
                 % Now reshape chunklengthx50x50 JIDs to 2500xchunklength
-                tmp_mat = cell2mat(tmp_chunk);
+                tmp_mat = cell2mat(tmp_chunk');
                 tmp_shaped = reshape(tmp_mat,2500,length(tmp_chunk));
 
                 % Append the control time series to the DST time series
