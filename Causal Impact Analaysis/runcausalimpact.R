@@ -51,6 +51,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
     # Pre-allocate empty lists for storing results for each DST transition
     summarypar <- vector(mode='list', length=ncol(par))
     seriespar <- vector(mode='list', length=ncol(par))
+    dstcontrols <- vector()
 
     # Iterate through each variable (row) for each found DST (column) of participant
     for (i in 1:ncol(par))
@@ -64,7 +65,8 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
         
         # Extract data for DST i, variable j
         pardata <- par[[j,i]][[1]]
-    
+        
+        
         # Determine pre and post intervention periods
         pre.period <- c(1,intpoint-1)
         post.period <- c(intpoint,nrow(pardata))
@@ -90,13 +92,16 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
         
         if (printprogress)
         {
-          print(paste0("Causal Inference run participant ", n, " of ", length(files), ", DST ",i, " of ", ncol(par), " variable ", j, " of ", nrow(par)))
+          print(paste0("Causal Inference run file ", n, " of ", length(files), ", DST ",i, " of ", ncol(par), ", variable ", j, " of ", nrow(par)))
         }
       }
       
+      # Save the number of controls for this DST
+      dstcontrols[i] <- ncol(pardata) - 1
+      
       # Store results for participant
-       summarypar[[i]] = summaryresults
-       seriespar[[i]] = seriesresults
+      summarypar[[i]] = summaryresults
+      seriespar[[i]] = seriesresults
     }
   
   # If the participant had more than one DST transition point for given season, (i > 1)
@@ -104,11 +109,14 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   summarypar <- do.call(cbind, summarypar)
   seriespar <- do.call(cbind, seriespar)
   
+  # Save the number of controls for each DST from participant
+  
+  
   # Export participant results as .mat file
   setwd(outputfolder)
   filename <- paste("Causalresults_", files[n] , sep = "")
   
-  writeMat(filename,seriesresults = seriespar, summaryresults = summarypar)
+  writeMat(filename,seriesresults = seriespar, summaryresults = summarypar, NControls = dstcontrols)
   
   }
 }
