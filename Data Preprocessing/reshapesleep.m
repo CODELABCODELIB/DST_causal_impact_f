@@ -69,11 +69,11 @@ if ~isempty(tmp_par)
             tmp_shaped = reshape(tmp_shaped,length(tmp_dst{1}),length(tmp_series));
 
             % Reset variables in nested loop
-            tmp_finalcontrols{j} = [];
+            tmp_finalcontrols = [];
             tmp_nancols = [];
             tmp_filterinfo = [];
             tmp_interpinfo = [];
-            tmp_hasdst{j} = true;
+            tmp_hasdst{j}  = false;
             
 
             % If any nans found in reshaped data, iterate through each column to check for NaNs
