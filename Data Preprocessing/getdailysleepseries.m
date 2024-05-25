@@ -40,12 +40,18 @@ for i = 1:length(tmp_filenames)
 
     % Load in file for participant
     tmp_sleepdata = importdata(tmp_filenames{i}); 
+
  if ~isempty(tmp_sleepdata.Sleep_UTC)
-    % Get daily sleep duration using offest time of d
+
+    % Get daily sleep duration using sleep buffer of d hours
     tmp_dailysleep = single(getdailysleepdur(tmp_sleepdata, d));
-    
+
+    % Set any values above 12 as NaN (not sleep time)
+    tmp_dailysleep(tmp_dailysleep > 12) = nan;
+
     % Store result
     sleeptimeseries{i,:} = tmp_dailysleep;
+
  else
      continue
  end

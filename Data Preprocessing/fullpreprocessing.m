@@ -59,8 +59,6 @@ function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbu
 % controls = [-1 -2 1 2]; % surrounding 4 days
 % chunkdays = 15; % days surrounding event  
 %
-%
-% 
 % Matija Čuljak, 2024
 
 % Add folder path containing functions

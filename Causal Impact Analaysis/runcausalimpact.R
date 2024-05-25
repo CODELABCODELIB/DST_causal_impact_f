@@ -18,19 +18,23 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   #
   # Outputs:
   #
-  # for every DST data file found, exports the summary statistics, time series
-  #   output of causal impact analysis as .mat file containing the following fields:
+  # for every DST data file found, exports the output of causal impact analysis
+  #   as .mat file containing the following fields:
   #
   #
-  # seriesresults = a matrix containing causal impact series output with 
+  # .seriesresults = a matrix containing causal impact series output with 
   #   nrow = length of DST chunk * number of variables
   #   and ncol = 14 * number of DST transition points participant has 
   #   for given season.
   #
-  # summaryresults = a matrix containing causal impact summary statistics output with 
+  # .summaryresults = a matrix containing causal impact summary statistics output with 
   #   nrow = 2 * number of variables and ncol = 15 * number of DST 
   #   transition points participant has 
   #   for given season.
+  #
+  # .Ncontrols = a vector with length = number of found DST transition points 
+  #   in given season for participant, containing the number of controls (int) 
+  #   for of each DST
   #
   # Requires the CausalImpact and R.matlab libraries
   #

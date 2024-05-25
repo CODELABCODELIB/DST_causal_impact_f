@@ -60,11 +60,11 @@ for i = 1:length(jiddst)
 
             % Now reshape to get cell array of 2500 x number of controls 
             % cell arrays for each chunked series
-
             tmp_celled = mat2cell(tmp_joined,[ones(1,2500)],[repelem(length(tmp_chunk),length(tmp_dst))]);
-
+            tmp_cat = cell(1,length(tmp_celled));
+            
             for l = 1:length(tmp_celled)
-
+                
                 % Concatinate the columns for the DST and controls for each
                 % JID pixel to one cell array
                 tmp_cat{l} = cat(1, tmp_celled{l,:})';
