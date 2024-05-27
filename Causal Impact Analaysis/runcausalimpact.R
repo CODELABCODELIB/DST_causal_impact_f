@@ -1,5 +1,5 @@
 runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
-  # Takes a file path (string) for a folder containing .mat files containing either sleep
+  # Takes a file path (string) for a folder containing .mat files containing either daily sleep
   # time or JID data chunked around either spring (march) or autumn (october) DST transition points.
   # Runs all of the data through causalimpact and exports the results in an outputfolder. The intervention
   # point (DST transition point) is determined by intpoint. 
@@ -12,9 +12,14 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   #
   # sourcefolder = file path of folder containing processed sleep or JID data chunked
   #   around DST points and surrounding months (string)
+  #
+  # outputfolder = file path of folder where causal impact resolts will be saved (string)
   # 
   # intpoint =  index of the intervention time point (DST transition point) which
   #   is used for the causal impact analysis (integer)
+  #
+  # printprogress =  boolean which determines whether to print progress of analysis 
+  #   (TRUE) or not (FALSE)
   #
   # Outputs:
   #
@@ -61,7 +66,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
     for (i in 1:ncol(par))
     {
       # Pre-allocate empty output matrices with ncol = ncol of respective CausalImpact outputs
-      summaryresults <-matrix(,nrow=0,ncol=15)
+      summaryresults <- matrix(,nrow=0,ncol=15)
       seriesresults <- matrix(,nrow=0,ncol=14)
       
       for (j in 1:nrow(par))
@@ -69,7 +74,6 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
         
         # Extract data for DST i, variable j
         pardata <- par[[j,i]][[1]]
-        
         
         # Determine pre and post intervention periods
         pre.period <- c(1,intpoint-1)
@@ -83,7 +87,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
         if (is.null(impact$summary))
         {
           summaryres = matrix(data=NA,nrow=2,ncol=15)
-          seriesres = matrix(data=NA,nrow=31,ncol=14)
+          seriesres = matrix(data=NA,nrow=nrow(pardata),ncol=14)
         } else {
         # Otherwise, convert summary and series outputs to matrices with no var names
           summaryres = unname(as.matrix(impact$summary))
@@ -112,9 +116,6 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   # horizontally bind the columns for each DST season
   summarypar <- do.call(cbind, summarypar)
   seriespar <- do.call(cbind, seriespar)
-  
-  # Save the number of controls for each DST from participant
-  
   
   # Export participant results as .mat file
   setwd(outputfolder)

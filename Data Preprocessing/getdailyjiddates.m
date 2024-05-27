@@ -1,7 +1,7 @@
 function [jiddates] = getdailyjiddates(jiddata)
 % Takes a cell array continaing a data struct for each participant with
-% fields that contain a cell array of daily recorded JIDs, the total number
-% of recording days and the start time of recording. 
+% fields that contain the total number of recording days and the start time
+% of recording in ms posix time.
 %
 % Usage:
 %
@@ -10,9 +10,8 @@ function [jiddates] = getdailyjiddates(jiddata)
 % Input: 
 %
 % jiddata = cell array continaing a data struct for each participant with
-%   fields JID (a cell array of daily compiled JID data) Ndays (total number
-%   of recording days as intiger) and Starttime (start time of daily JIDs in
-%   ms POSIX time)
+%   fields Ndays (total number of recording days as intiger) and 
+%   Starttime (start time of daily JIDs in ms POSIX time)
 %
 % Output: 
 %

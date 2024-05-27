@@ -7,7 +7,7 @@ function [sleepshaped, shapefilterinfo] = reshapesleep(sleepseries)
 %
 % Usage:
 %
-% [sleepshaped] = reshapesleep(sleepseries)
+% [sleepshaped, shapefilterinfo] = reshapesleep(sleepseries)
 %
 % Input:
 %

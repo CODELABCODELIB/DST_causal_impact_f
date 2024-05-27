@@ -5,9 +5,11 @@ function [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputf
 % it is JID data (nested cell array) or sleep data.
 %
 % Usage:
-% [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputfolder)
+%
+% [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputfolder,filenames)
 %
 % Input:
+%
 % shapeddata = A nested cell array with length = number of participants,
 %   contains either nested cell array with 2500 x Number of 
 %   identified DST points or cell array with 1 x number of 

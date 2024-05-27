@@ -1,8 +1,7 @@
 function [shapedjids] = reshapejids(jiddst)
-% Takes a nested cell array of data for each participant 
-% containing daily JID series chunked around DST transition points
-% and outputs a cell array containing chunked time series for each pixel
-% of the JID for each participant. 
+% Takes a nested cell array of participant data containing daily JID series
+% chunked around DST transition points and outputs a cell array containing
+% chunked time series for each pixel of the JID for each participant. 
 %
 % Usage:
 % [shapedjids] = reshapejids(jiddst)

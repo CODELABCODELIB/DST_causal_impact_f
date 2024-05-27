@@ -6,7 +6,7 @@ function[chunkedseries,filterinfo] = getchunkedseries(tseries,dstidx,conidx,base
 %
 % Usage:
 %
-% [chunkedseries] = getchunkedseries(tseries,dstidx,conidx,basedays)
+% [chunkedseries, filterinfo] = getchunkedseries(tseries,dstidx,conidx,basedays)
 %
 % Input:
 % 
@@ -68,6 +68,7 @@ for i = 1:length(tseries)
             tmp_filtercon = [];
             tmp_filterdst = false; 
             tmp_hasdstchunk{j} = true;
+
             % Get DST series and controls for identified DST transition
             tmp_idexs = [tmp_dstidx(j) tmp_conidx{j,:}]; 
             
@@ -80,9 +81,13 @@ for i = 1:length(tseries)
 
                 % if there is enough data around the index point store the chunked data
                 if ~isnan(tmp_idexs(k)) && tmp_baseline >= 1 && tmp_endpoint <= length(tmp_ts) && tmp_filterdst == false
+
                     tmp_chunked{j,k} = tmp_ts(tmp_baseline:tmp_endpoint);
+
                 else
+
                     tmp_chunked{j,k} = []; % If there are not enough days in either direction, set as empy
+
                     if k == 1 % If DST point could not be chunked, skip the rest of the indices
                         tmp_filterdst = true;
                         tmp_hasdstchunk{j} = false;
@@ -90,6 +95,7 @@ for i = 1:length(tseries)
                         % Store the indices of controls that were filtered out
                         tmp_filtercon = [tmp_filtercon k-1]; 
                     end
+                    
                 end
             end
 

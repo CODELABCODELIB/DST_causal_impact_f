@@ -13,7 +13,8 @@ function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
 % Input: 
 %
 % dailyseries = a vertical cell array containing a time series 
-%   of daily datetime corresponding to each daily sample
+%   of daily datetime corresponding to each daily sample of either sleep
+%   or JID data
 %
 % controls = a vector containing intiger values with length = number of 
 %   controls to extract for each identified DST point. Each value in the vector determines how

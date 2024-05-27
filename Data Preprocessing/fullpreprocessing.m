@@ -1,11 +1,10 @@
-function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,functionpath,sourcefolder,outputfolder,printprogress)
+function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,sourcefolder,outputfolder,printprogress)
 % Runs the entire preprocessing step for sleep and JID data, taking
-% a datatype to process (sleep, JID or all) folder path for the processing
-% functions, a source folder where the raw tapigraphy sleep and JID data are,
-% and an outputfolder where the processed data will be saved. 
-% Also has options for the sleep onset buffer used to get daily sleep times,
-% the controls that will be extracted surrounding the DST transition points,
-% and how many days will be used surrouding each DST transition point and 
+% a datatype to process (sleep, JID or all), a source folder where the raw 
+% tapigraphy sleep and JID data are, and an outputfolder where the processed
+% data will be saved. Also has options for the sleep onset buffer used to get
+% daily sleep times, the controls that will be extracted surrounding the DST 
+% transition points, and how many days will be used surrouding each DST transition point and 
 % control in chunking. 
 %
 % Usage:
@@ -17,15 +16,6 @@ function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbu
 % datatype = a string which determines whether all data types will be
 %   processed (datatype == "all"), only JIDs will be processed
 %   ("JID") or if only sleep data will be processed ("sleep")
-%            
-% functionpath = a folder path (string) where all functions usedin
-%   pre-processing for causal imapct analysis are stored.
-%
-% sourcefolder = a folder path (string) where all raw sleep and JID
-%   data is contained
-%
-% sourcefolder = a folder path (string) where processed data for each
-%   participant will be stored
 %
 % sleepbuffer  = a buffer (in hours) within which the daily sleep onset may occur
 %   when determining daily sleep onset time (integer)
@@ -38,6 +28,15 @@ function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbu
 %
 % chunkdays = the number of days to use before and after a dst transition
 %   (and controls) in the chunking of the time series
+%
+% sourcefolder = a folder path (string) where all raw sleep and JID
+%   data is contained
+%
+% outputfolder = a folder path (string) where processed data for each
+%   participant will be stored
+%
+% printprogress = a boolian determening if function will print progress
+%   of processing (true) or not (false)
 %
 % Output: 
 %
@@ -60,9 +59,6 @@ function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbu
 % chunkdays = 15; % days surrounding event  
 %
 % Matija Čuljak, 2024
-
-% Add folder path containing functions
-addpath(functionpath);
 
 % If datatype either sleep or all, run sleep data preprocessing
 if strcmpi(datatype,"sleep") || strcmpi(datatype,"all")
@@ -110,7 +106,7 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
     jidfiles = dir("*JID*.mat");
     jidfilenames = {jidfiles.name};
 
-    % Preallocate preprocessing summary array sizes for speed
+    % Preallocate preprocessing summary array sizes
     jiddstinfo = cell(length(jidfilenames),4);
     jidfilters = cell(1,length(jidfilenames))';
 
@@ -118,7 +114,7 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
     for i = 1:length(jidfilenames)
 
         % Load JID data for all participants
-        [jiddata, jidseries] = getjiddata(jidfilenames{i},sourcefolder);
+        [jiddata, jiddaily] = getjiddata(jidfilenames{i},sourcefolder);
 
         % Get daily dates for JID series
         jiddates = getdailyjiddates(jiddata);
@@ -127,7 +123,7 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
         [jiddstidx, jidconidx, jiddstseason, jiddstdate] = getdstinfo(jiddates,controls);
 
         % Extract daily JIDs chunked around DST points
-        [jidseries, jidfilterinfo] = getchunkedseries(jidseries,jiddstidx,jidconidx,chunkdays);
+        [jidseries, jidfilterinfo] = getchunkedseries(jiddaily,jiddstidx,jidconidx,chunkdays);
 
         % Filter and re-shape the JID data
         jidshaped = reshapejids(jidseries);
@@ -150,7 +146,5 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
     getdatasummary(jiddstinfo,jidfilters,jidfilenames',outputfolder);
 
 end
-
-
 
 end

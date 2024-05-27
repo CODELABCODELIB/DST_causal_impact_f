@@ -4,6 +4,10 @@ function [sleepdates] = getdailysleepdates(sourcefolder,d)
 % dates for each participant (file). A duration of d hours is
 % used as a sleep onset buffer.
 %
+% Usage:
+%
+% [sleeptimeseries, filenames] = getdailysleepdates(sourcefolder,d)
+%
 % Input: 
 %
 % sourcefolder = the file path of a folder containing .mat files of
@@ -29,7 +33,9 @@ tmp_filenames = {tmp_sleepfiles.name};
 
 % Iterate through all of the participants and get datetime for each day
 for i = 1:length(tmp_filenames)
+
     tmp_par = importdata(tmp_filenames{i}); % load participant data
+
     if ~isempty(tmp_par.Wake_UTC)
     % Calculate number of days of recording
     ndays = (tmp_par.Wake_UTC(end) - tmp_par.Sleep_UTC(1))./(1000*60*60*24); 
@@ -43,7 +49,9 @@ for i = 1:length(tmp_filenames)
     tmp_dday = tmp_start:(24*60*60):[tmp_start+(24*60*60)*(floor(ndays)-1)];
     % Convert to datetime values in time zone of study (CET)
     tmp_dday = datetime(tmp_dday,'ConvertFrom','posixtime','TimeZone','Europe/Amsterdam');
+    % Store result for participant
     sleepdates{i,:} = tmp_dday;
+
     else
         continue
     end

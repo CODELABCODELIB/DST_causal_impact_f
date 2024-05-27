@@ -6,7 +6,7 @@ function [jiddata, jidseries] = getjiddata(filename,sourcefolder)
 % 
 % Usage:
 %
-% [jiddata] = getjiddata(sourcefolder)
+% [jiddata, jidseries] = getjiddata(filename,sourcefolder)
 %
 % Input:
 % 
@@ -15,13 +15,12 @@ function [jiddata, jidseries] = getjiddata(filename,sourcefolder)
 % 
 % Output: 
 %
-% jiddata = a struct array with fields:
-%   .Ndays = (int) number of days of daily JID data recording
-%   .Starttime = start time of smarthone recording in ms posix time
-%
 % jidseries = a cell array of length = number of days of smarthone
 %   recording containing daily compiled JIDs. 
 %
+% jiddata = a struct array with fields:
+%   .Ndays = (int) number of days of daily JID data recording
+%   .Starttime = start time of smarthone recording in ms posix time
 %
 % Matija Čuljak, 2024
 
@@ -31,6 +30,7 @@ cd(sourcefolder)
 % Load data for current file/participant in to a JID daily series
 % array and a JIDdata struct
 tmp_jiddata = importdata(filename);
+
 % Data is nested in a cell array of length 1 in order to be compatible 
 % with sleep data code that expects each paticipant/file as a nested cell
 jidseries{1} = tmp_jiddata.JID; 

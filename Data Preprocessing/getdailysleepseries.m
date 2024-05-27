@@ -3,11 +3,12 @@ function [sleeptimeseries, filenames] = getdailysleepseries(sourcefolder,d)
 % tappigraphy sleep and converts them to a nested cell array of daily 
 % sleep time series for each participant (file). A duration of d hours is
 % used as a sleep onset buffer. Utilizes the getdailysleepdur function
-% by Arko Ghosh to extract daily sleep values.
+% by Arko Ghosh to extract daily sleep values. Additionaly sets sleep
+% values above 12 hours as NaN.
 %
 % Usage:
 %
-% [sleeptimeseries] = getdailysleepseries(inputpath,filename)
+% [sleeptimeseries, filenames] = getdailysleepseries(sourcefolder,d)
 %
 % Input:
 %

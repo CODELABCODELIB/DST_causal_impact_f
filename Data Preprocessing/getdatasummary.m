@@ -4,11 +4,25 @@ function [datainfo] = getdatasummary(dstinfo,filteringinfo,filenames,outputfolde
 % resulting summary file
 %
 % Usage:
-% [springdataset,autumndataset] = splitseasons(shapeddata,seasons,outputfolder)
+% [datainfo] = getdatasummary(dstinfo,filteringinfo,filenames,outputfolder)
 %
 % Input:
 %
-% shapeddata = 
+% dstinfo = A cell array with four columns for each participant, with columns
+%   (in order) containing the indices of found DST transition
+%   points, indices of controls from surrounding months, the season 
+%   at which DST transition occured, and the exact datetime of each
+%   DST transition.
+%
+% filteringinfo = Struct containing information on which participants, DST transition
+%   points and controls were excluded from the dataset
+%   and why
+%
+% filenames = the original filenames for each participant given in the
+%   same order that they were originally in when data was
+%   imported
+%
+% outputfolder = folder where summary file will be saved
 %
 % Output:
 %
