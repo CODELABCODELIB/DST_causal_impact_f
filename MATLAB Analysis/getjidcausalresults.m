@@ -37,8 +37,8 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
     tmp_summary = mat2cell(tmp_summary,size(tmp_summary,1),repelem(15,size(tmp_summary,2)/15));
     
     % Reset objects in nested loop
-    tmp_avgsum = [];
-    tmp_cumsum = [];
+    tmp_avgsums = [];
+    tmp_cumsums = [];
     tmp_dstsers = [];
 
     % Loop through each identified DST and reshape the causal results
@@ -48,17 +48,28 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
         tmp_dstsum = tmp_summary{j};
 
         % Split average and cumulative summary results
-        tmp_avgsum{j} = tmp_dstsum(1:2:end,:);
-        tmp_cumsum{j} = tmp_dstsum(2:2:end,:);
+        tmp_avgsum = tmp_dstsum(1:2:end,:);
+        tmp_cumsum = tmp_dstsum(2:2:end,:);
+        
+        % Reshape to 50x50 cell arrays for each summary statistic
+        tmp_avgsum = mat2cell(tmp_avgsum,size(tmp_avgsum,1),repelem(1,15));
+        tmp_avgsum = cellfun(@(x) reshape(x,50,50),tmp_avgsum,'un',0);
+        tmp_avgsums{j} = tmp_avgsum;
 
-        % Create cell array of VariableXCausalOutput from series output matrix
-        tmp_dstsers{j} = mat2cell(tmp_dstser,repelem(31,size(tmp_dstser,1)/31),repelem(1,14));
+        tmp_cumsum = mat2cell(tmp_cumsum,size(tmp_cumsum,1),repelem(1,15));
+        tmp_cumsum = cellfun(@(x) reshape(x,50,50),tmp_cumsum,'un',0);
+        tmp_cumsums{j} = tmp_cumsum;
 
+        % Reshape time series data to 50x50 cell arrays per seres output
+        tmp_dstser = mat2cell(tmp_dstser,repelem(31,size(tmp_dstser,1)/31),repelem(1,14));
+        tmp_dstser = mat2cell(tmp_dstser,size(tmp_dstser,1),repelem(1,14));
+        tmp_dstser = cellfun(@(x) reshape(x,50,50),tmp_dstser,'un',0);
+        tmp_dstsers{j} = tmp_dstser;
     end
 
     % Store participant results
-    jidcausal{i}.SummaryStatsAverage = tmp_avgsum;
-    jidcausal{i}.SummaryStatsCumulative = tmp_cumsum;
+    jidcausal{i}.SummaryStatsAverage = tmp_avgsums;
+    jidcausal{i}.SummaryStatsCumulative = tmp_cumsums;
     jidcausal{i}.SeriesOutput = tmp_dstsers;
     jidcausal{i}.NControls = tmp_jidres.NControls;
     jidcausal{i}.FileName = tmp_jidfiles{i};
@@ -69,21 +80,21 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
 
         % Average p-value plot
         figure
-        plotsum = reshape(tmp_avgsum{1}(:,15),50,50);
+        plotsum = tmp_avgsums{1}{15};
         hplot = heatmap(plotsum,'ColorLimits',[0 0.05]);
         hplot.YDisplayData=flip(hplot.YDisplayData);
         title(append("File ", num2str(i)," average p-values"))
 
         % Average absolute effect plot
         figure
-        plotabs = reshape(tmp_avgsum{1}(:,6),50,50);
+        plotabs = tmp_avgsums{1}{6};
         hplot = heatmap(plotabs);
         hplot.YDisplayData=flip(hplot.YDisplayData);
         title(append("File ", num2str(i)," average absolute effect"))
         
         % Average relative effect plot
         figure
-        plotrel = reshape(tmp_avgsum{1}(:,10),50,50);
+        plotrel = tmp_avgsums{1}{10};
         hplot = heatmap(plotrel);
         hplot.YDisplayData=flip(hplot.YDisplayData);
         title(append("File ", num2str(i)," average relative effect"))
