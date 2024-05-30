@@ -65,16 +65,19 @@ Running the preprocessing in MATLAB takes the raw data from a source folder and 
 four countrols surrounding each identified DST point, as well as 15 days surrounding each extracted time-series. Sleep data is processed and exported all at once, while JID data is processed one file at a time.
 
 ```
+functionpath = '...\DST_causal_impact_f\Data Preprocessing';
+addpath(functionpath)
+
 datatype = "all";
 sleepbuffer = 8;
-controls = [-1 -2 1 2];
+controls = [-3 -2 -1 1 2 3];
 chunkdays = 15;
-functionpath = '...\DST_causal_impact_f\Data Preprocessing';
 sourcefolder = '\...';
 outputfolder = '\...';
 printprogress = true;
 
-[sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,functionpath,sourcefolder,outputfolder,printprogress);
+[sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,sourcefolder,outputfolder,printprogress);
+
 ```
 
 ### 2. Running Causal Inference
@@ -92,11 +95,11 @@ source("runcausalimpact.R")
 
 sourcefolder = "/..."
 outputfolder = "/..."
-interventionpoint = 16
+intpoint = 16
+datatype = "all"
 printprogress = TRUE
 
-runcausalimpact(sourcefolder, outputfolder, interventionpoint, printprogress)
-```
+runcausalimpact(sourcefolder, outputfolder, intpoint, datatype, printprogress)```
 
 ## Authors
 

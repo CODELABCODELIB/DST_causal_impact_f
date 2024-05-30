@@ -1,4 +1,4 @@
-runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
+runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printprogress) {
   # Takes a file path (string) for a folder containing .mat files containing either daily sleep
   # time or JID data chunked around either spring (march) or autumn (october) DST transition points.
   # Runs all of the data through causalimpact and exports the results in an outputfolder. The intervention
@@ -17,6 +17,9 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   # 
   # intpoint =  index of the intervention time point (DST transition point) which
   #   is used for the causal impact analysis (integer)
+  #
+  # datatype =  a string that can be used to only analyze one data type.
+  #   ("JID" = only analyze JID data, "sleep" = only analyze sleep data)
   #
   # printprogress =  boolean which determines whether to print progress of analysis 
   #   (TRUE) or not (FALSE)
@@ -47,7 +50,21 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,printprogress) {
   
   # Find .mat data file names
   setwd(sourcefolder)
-  files <- list.files(pattern='(Spring)|(Autumn)_')
+  
+  # Get file names from source folder
+  files <- list.files(pattern="(Spring|Autumn)")
+  
+  # If data type set as sleep, only keep file names containing "Sleep"
+  if (grepl("sleep",datatype,ignore.case=TRUE))
+  {
+    files <- files[grep("Sleep",files)]
+  }
+  
+  # If data type set as JID, only keep file names containing "JID"
+  if (grepl("jid",datatype,ignore.case=TRUE))
+  {
+    files <- files[grep("JID",files)]
+  }
   
   # Iterate through each file/participant
   for (n in 1:length(files))
