@@ -44,6 +44,9 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
   #   in given season for participant, containing the number of controls (int) 
   #   for of each DST
   #
+  # .Errors = a 2 column matrix with the indices of causal imapct analyses
+  #   that threw errors (column 1 = DST, column 2 = variable)
+  #
   # Requires the CausalImpact and R.matlab libraries
   #
   # Matija Čuljak, 2024
@@ -66,6 +69,8 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
     files <- files[grep("JID",files)]
   }
   
+  
+  
   # Iterate through each file/participant
   for (n in 1:length(files))
   {
@@ -78,6 +83,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
     summarypar <- vector(mode='list', length=ncol(par))
     seriespar <- vector(mode='list', length=ncol(par))
     dstcontrols <- vector()
+    errors <- matrix(,nrow=0,ncol=2)
 
     # Iterate through each variable (row) for each found DST (column) of participant
     for (i in 1:ncol(par))
@@ -96,9 +102,18 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
         pre.period <- c(1,intpoint-1)
         post.period <- c(intpoint,nrow(pardata))
     
-        # Run causal inference
-        impact <- CausalImpact(pardata, pre.period, post.period, model.args = list(nseasons = 7, season.duration = 1))
-    
+        # Run causal inference while catching errors
+        impact <- tryCatch(
+          {
+            impact <- CausalImpact(pardata, pre.period, post.period, model.args = list(nseasons = 7, season.duration = 1))
+          }, # If error found, set summary output as NULL, and save error idx
+            error = function(e) {
+              impact <- list(summary = NULL)
+              errors <<- rbind(errors,c(i,j))
+              return(impact)
+            }
+          )
+        
         # If analysis failed, store matrices with all NaNs with dim = causalimpact
         # outputs
         if (is.null(impact$summary))
@@ -138,7 +153,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
   setwd(outputfolder)
   filename <- paste("Causalresults_", files[n] , sep = "")
   
-  writeMat(filename,seriesresults = seriespar, summaryresults = summarypar, NControls = dstcontrols)
+  writeMat(filename,seriesresults = seriespar, summaryresults = summarypar, NControls = dstcontrols, Errors = errors)
   
   }
 }
