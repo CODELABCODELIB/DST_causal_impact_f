@@ -1,4 +1,4 @@
-function [jidcausal] = getjidcausalresults(sourcefolder,plotidx)
+function [jidcausal] = getjidcausalresults(sourcefolder,plots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
@@ -35,7 +35,7 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
     % Seperate results from each DST to seperate cells
     tmp_series = mat2cell(tmp_series,size(tmp_series,1),repelem(14,size(tmp_series,2)/14));
     tmp_summary = mat2cell(tmp_summary,size(tmp_summary,1),repelem(15,size(tmp_summary,2)/15));
-    
+
     % Reset objects in nested loop
     tmp_avgsums = [];
     tmp_cumsums = [];
@@ -50,7 +50,7 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
         % Split average and cumulative summary results
         tmp_avgsum = tmp_dstsum(1:2:end,:);
         tmp_cumsum = tmp_dstsum(2:2:end,:);
-        
+
         % Reshape to 50x50 cell arrays for each summary statistic
         tmp_avgsum = mat2cell(tmp_avgsum,size(tmp_avgsum,1),repelem(1,15));
         tmp_avgsum = cellfun(@(x) reshape(x,50,50),tmp_avgsum,'un',0);
@@ -74,32 +74,39 @@ for i = 1:length(tmp_jidfiles) % loop through all found files
     jidcausal{i}.NControls = tmp_jidres.NControls;
     jidcausal{i}.FileName = tmp_jidfiles{i};
 
-    % Optionally plot heatmaps of summary statistic averages
+end
 
-    if i == plotidx
+% Optionally plot heatmaps of summary statistic averages for all
+% participants
+for i = 1:length(tmp_jidfiles)
+if plots == true
 
-        % Average p-value plot
-        figure
-        plotsum = tmp_avgsums{1}{15};
-        hplot = heatmap(plotsum,'ColorLimits',[0 0.05]);
-        hplot.YDisplayData=flip(hplot.YDisplayData);
-        title(append("File ", num2str(i)," average p-values"))
+    tiledlayout('flow')
+    nexttile
+    % Average p-value plot
+    plotsum = jidcausal{i}.SummaryStatsAverage{1}{15};
+    hplot = heatmap(plotsum,'ColorLimits',[0 0.05]);
+    hplot.YDisplayData=flip(hplot.YDisplayData);
+    hplot.GridVisible = "off";
+    title(append("File ", num2str(i)," average p-values"))
 
-        % Average absolute effect plot
-        figure
-        plotabs = tmp_avgsums{1}{6};
-        hplot = heatmap(plotabs);
-        hplot.YDisplayData=flip(hplot.YDisplayData);
-        title(append("File ", num2str(i)," average absolute effect"))
-        
-        % Average relative effect plot
-        figure
-        plotrel = tmp_avgsums{1}{10};
-        hplot = heatmap(plotrel);
-        hplot.YDisplayData=flip(hplot.YDisplayData);
-        title(append("File ", num2str(i)," average relative effect"))
+    % Average absolute effect plot
+    nexttile
+    plotabs = jidcausal{i}.SummaryStatsAverage{1}{6};
+    hplot = heatmap(plotabs);
+    hplot.YDisplayData=flip(hplot.YDisplayData);
+    hplot.GridVisible = "off";
+    title(append("File ", num2str(i)," average absolute effect"))
 
-    end
+    % Average relative effect plot
+    nexttile
+    plotrel = jidcausal{i}.SummaryStatsAverage{1}{10};
+    hplot = heatmap(plotrel);
+    hplot.YDisplayData=flip(hplot.YDisplayData);
+    hplot.GridVisible = "off";
+    title(append("File ", num2str(i)," average relative effect"))
+
+    uiwait
 end
 
 clear i j tmp*

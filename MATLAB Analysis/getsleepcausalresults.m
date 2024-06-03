@@ -1,4 +1,4 @@
-function [sleepcausal] = getsleepcausalresults(sourcefolder,plots)
+function [sleepcausal] = getsleepcausalresults(sourcefolder,splots,iplots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
@@ -13,8 +13,11 @@ function [sleepcausal] = getsleepcausalresults(sourcefolder,plots)
 % sourcefolder = a folder path (string) contining .mat files with causal
 %   impact results
 %
-% plots = boolean determening whether to plot histograms of summary
+% splots = boolean determening whether to plot histograms of summary
 %   statistics (true) or not (false).
+%
+% iplots = boolean determening whether to plot pointwise effects for each
+%   participant file (true) or not (false).
 %
 % Matija Čuljak, 2024
 
@@ -60,7 +63,7 @@ for i = 1:length(tmp_sleepfiles) % loop through all found files
 
 end
 
-if plots == true
+if splots == true
 
     % Average p-value plot
     figure
@@ -79,6 +82,46 @@ if plots == true
     for i = 1:length(tmp_sleepfiles); plotrel(i) = sleepcausal{i}.SummaryStatsAverage{1}(10); end
     histogram(plotrel,'BinWidth',0.1)
     title("Sleep data average relative effect")
+
+end
+
+if iplots == true
+    for i = 1:length(sleepcausal)
+        if strcmp('Autumn',sleepcausal{i}.FileName(15:20))
+
+            % Pointwise
+            figure('Name','pointwise')
+            hold on
+            plot(sleepcausal{i}.SeriesOutput{1}(:,9),color = "red");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,10),color = "black");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,11),color = "black");
+            xline(16,'--black')
+            yline(0,'--black')
+            title("Pointwise effect")
+            title(append("File ", num2str(i)," Autumn Pointwise Effect"))
+            %saveas(gcf,append('participant_', num2str(par), '_pixel_', num2str(pixx), 'x' ,num2str(pixy),'_pointwise.png'))
+            hold off
+
+        else
+
+            % Pointwise
+            figure('Name','pointwise')
+            hold on
+            plot(sleepcausal{i}.SeriesOutput{1}(:,12),color = "green");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,13),color = "black");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,14),color = "black");
+            xline(16,'--black')
+            yline(0,'--black')
+            title(append("File ", num2str(i)," Spring Pointwise Effect"))
+            %saveas(gcf,append('participant_', num2str(par), '_pixel_', num2str(pixx), 'x' ,num2str(pixy),'_pointwise.png'))
+            hold off
+            
+
+        end
+        uiwait
+
+    end
+
 end
 
 clear i j tmp*
