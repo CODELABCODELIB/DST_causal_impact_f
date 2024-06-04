@@ -93,6 +93,7 @@ if plots == true
     % Average absolute effect plot
     nexttile
     plotabs = jidcausal{i}.SummaryStatsAverage{1}{6};
+    plotabs(plotsum > 0.05) = 0;
     hplot = heatmap(plotabs);
     hplot.YDisplayData=flip(hplot.YDisplayData);
     hplot.GridVisible = "off";
@@ -101,6 +102,7 @@ if plots == true
     % Average relative effect plot
     nexttile
     plotrel = jidcausal{i}.SummaryStatsAverage{1}{10};
+    plotrel(plotsum > 0.05) = 0;
     hplot = heatmap(plotrel);
     hplot.YDisplayData=flip(hplot.YDisplayData);
     hplot.GridVisible = "off";
