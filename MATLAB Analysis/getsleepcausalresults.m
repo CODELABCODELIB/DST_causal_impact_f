@@ -107,9 +107,9 @@ if iplots == true
             % Pointwise
             figure('Name','pointwise')
             hold on
-            plot(sleepcausal{i}.SeriesOutput{1}(:,12),color = "green");
-            plot(sleepcausal{i}.SeriesOutput{1}(:,13),color = "black");
-            plot(sleepcausal{i}.SeriesOutput{1}(:,14),color = "black");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,9),color = "green");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,10),color = "black");
+            plot(sleepcausal{i}.SeriesOutput{1}(:,11),color = "black");
             xline(16,'--black')
             yline(0,'--black')
             title(append("File ", num2str(i)," Spring Pointwise Effect"))
