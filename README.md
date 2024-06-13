@@ -98,8 +98,9 @@ outputfolder = "/..."
 intpoint = 16
 datatype = "all"
 printprogress = TRUE
+startpoint = 1 ; % if starting from the first file. In case of crash change it to pre crash value. 
 
-runcausalimpact(sourcefolder, outputfolder, intpoint, datatype, printprogress)```
+runcausalimpact(sourcefolder, outputfolder, intpoint, datatype, printprogress, startpoint)```
 
 ## Authors
 
