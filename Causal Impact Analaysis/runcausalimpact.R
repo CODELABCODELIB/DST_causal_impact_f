@@ -1,4 +1,4 @@
-runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printprogress) {
+runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printprogress,startpoint=1) {
   # Takes a file path (string) for a folder containing .mat files containing either daily sleep
   # time or JID data chunked around either spring (march) or autumn (october) DST transition points.
   # Runs all of the data through causalimpact and exports the results in an outputfolder. The intervention
@@ -20,6 +20,11 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
   #
   # datatype =  a string that can be used to only analyze one data type.
   #   ("JID" = only analyze JID data, "sleep" = only analyze sleep data)
+  #
+  # startpoint = allows user to determine which file in the sequence (integer) 
+  #               to start the analysis from. Discovered files are analyzed in 
+  #               alphabetical order. (default value = 1)
+  #            
   #
   # printprogress =  boolean which determines whether to print progress of analysis 
   #   (TRUE) or not (FALSE)
@@ -72,7 +77,7 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
   
   
   # Iterate through each file/participant
-  for (n in 1:length(files))
+  for (n in startpoint:length(files))
   {
     # Extract and un-nest participant data
     setwd(sourcefolder)
