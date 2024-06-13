@@ -1,7 +1,7 @@
 function [causalparams] = getparameters(cdata,onsett,paramplot)
 % Takes a struct containing the field .SeriesOutput contining the time
 % series output of causal impact analysis and outputs the first onset
-% (within onsett days threshold), last offset, % total positive effect, and %
+% (within onsett days threshold), last offset, total positive effect, and
 % total negative effect.
 %
 % Usage:
@@ -16,25 +16,30 @@ function [causalparams] = getparameters(cdata,onsett,paramplot)
 % onsett = the number of days following DST within which an effect onset is
 %   considered for parametrization (int)
 %
-% paramplot = determines whether to plot the found onsets and offsets
-%   on to the pointwise effect time series (true) or not (false)
+% Output:
+%
+% causalparams = a struct with the following fields:
+% 
+%   .Onset = the first onset (within onsett days threshold) (days)
+%
+%   .Offset = last offset (days)
+%
+%   .PositiveChange = total positive point-wise effect 
+%
+%   .NegativeChange = total negative point-wise effect 
 %
 % Matija Čuljak, 2024
 
-% Load participant data
-tmp_par = cdata.SeriesOutput;
-% Iterate throug all found DSTs
-for i = 1:length(tmp_par)
-
-tmp_dst = cdata.SeriesOutput{i};
+% Load DST causal impact series output
+tmp_dst = cdata;
 
 % If no nans (causal impact analysis was successfull)
 if ~ anynan(tmp_dst)
 
     % Get the point-wise impact along with confidence intervals
-    tmp_pweffect = tmp_dst(:,9);
-    tmp_pwlower = tmp_dst(:,10);
-    tmp_pwupper = tmp_dst(:,11);
+    tmp_pweffect = tmp_dst(:,1);
+    tmp_pwlower = tmp_dst(:,2);
+    tmp_pwupper = tmp_dst(:,3);
 
     % Find when 0 is out of CI bounds
     tmp_issig = ~(tmp_pwupper >= 0 & tmp_pwlower <= 0);
@@ -55,20 +60,22 @@ if ~ anynan(tmp_dst)
         % Take last valid onset and retrieve it's corresponding offset
         tmp_loffset = tmp_offset(length(tmp_onset));
 
-        % Parameters 3-4 : Total positive % effect and total % effect
+        % Parameters 3-4 : Total positive effect and total negative effect
 
         % Pool all the positive and negative effects together
         tmp_allsig = tmp_pweffect(tmp_issig);
         tmp_possig = tmp_allsig(tmp_allsig>0);
         tmp_negsig = tmp_allsig(tmp_allsig<0);
 
-        % Determine the % change for both ????
+        % Summing up all the time points
+        tmp_negsum = sum(tmp_negsig);
+        tmp_possum = sum(tmp_possig);
 
         % Store parameters
-        causalparams{i}.Onset = tmp_fonset;
-        causalparams{i}.Offset = tmp_loffset;
-        causalparams{i}.PositiveChange = tmp_possig;
-        causalparams{i}.NegativeChange = tmp_negsig;
+        causalparams.Onset = tmp_fonset;
+        causalparams.Offset = tmp_loffset;
+        causalparams.PositiveChange = tmp_possum;
+        causalparams.NegativeChange = tmp_negsum;
 
         % Plot results of parametrization
         if paramplot == true
@@ -84,13 +91,11 @@ if ~ anynan(tmp_dst)
         end
 
     else
-        causalparams{i} = []; % If no onsets found, return empty
+        causalparams = []; % If no onsets found, return empty
     end
 
 else
-    causalparams{i} = [];
-end
-
+    causalparams = [];
 end
 
 end
