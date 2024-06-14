@@ -15,6 +15,10 @@ function [causalparams] = getparameters(cdata,onsett,paramplot)
 %
 % onsett = the number of days following DST within which an effect onset is
 %   considered for parametrization (int)
+% 
+% paramplot = boolean determining whether to plot the point-wise time
+%   series along with the onset and offset parameters for each participant
+%   (true) or not (false)
 %
 % Output:
 %
@@ -46,6 +50,9 @@ if ~ anynan(tmp_dst)
 
     % Find all onsets within the threshold number of days
     tmp_onset = find((diff(tmp_issig(16:(16+onsett))))==1)+1;
+    
+    % If sample 1 is significant, add as first onset
+    if tmp_issig(16) == 1 ; tmp_onset = [1 ; tmp_onset] ; end
 
     % If any onsets found, obtain parameters
     if ~isempty(tmp_onset)
@@ -54,7 +61,7 @@ if ~ anynan(tmp_dst)
         tmp_fonset = tmp_onset(1);
 
         % Parameter 2 : effect offset
-        tmp_offset = find((diff(tmp_issig)==-1))+1; % Find all offsets
+        tmp_offset = find((diff(tmp_issig(16:end))==-1))+1; % Find all offsets
         % If effect still significant at last time point, set offset as end
         if tmp_issig(end) == 1 ; tmp_offset = [tmp_offset ; length(tmp_issig)] ; end
         % Take last valid onset and retrieve it's corresponding offset
@@ -85,7 +92,7 @@ if ~ anynan(tmp_dst)
             plot(tmp_pwupper)
             plot(tmp_issig)
             xline(tmp_fonset+15)
-            xline(tmp_loffset)
+            xline(tmp_loffset+15)
             hold off
             uiwait
         end

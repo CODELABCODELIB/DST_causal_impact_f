@@ -25,7 +25,6 @@ runcausalimpact <- function(sourcefolder,outputfolder,intpoint,datatype,printpro
   #               to start the analysis from. Discovered files are analyzed in 
   #               alphabetical order. (default value = 1)
   #            
-  #
   # printprogress =  boolean which determines whether to print progress of analysis 
   #   (TRUE) or not (FALSE)
   #

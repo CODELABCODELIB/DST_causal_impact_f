@@ -13,8 +13,27 @@ function [jidcausal] = getjidcausalresults(sourcefolder,plots)
 % sourcefolder = a folder path (string) contining .mat files with causal
 %   impact results
 %
-% plotidx = a intiger value which determines what participant of the found
-%   files will have summary statistics plots across the JID.
+% plots = boolean which determines whethe summary statistcs will be plotted
+%   across the JID (true) or not (false) for each participant/file found
+%
+% Output:
+%
+% jidcausal = a cell array contianing causal impact results from all
+%   discovered files/participants. Each cell contains a struct with the
+%   following fields:
+%
+%   .SummaryStatsAverage = contains a 50x50 matrix for each average summary statistic
+%       from causal impact analysis
+%       
+%   .SummaryStatsCumulative = same as obove, but the summary statstics are
+%       for cumulative impact instead of average
+%
+%   .SeriesOutput = contains a 50x50 cell array for each time series output
+%       with each cell having length = DST chunk size
+%
+%   .NControls = the number of controls that were used for analysis
+%
+%   .FileName = the original name of the causal impact output file
 %
 % Matija Čuljak, 2024
 

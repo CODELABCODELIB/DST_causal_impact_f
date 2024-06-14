@@ -15,6 +15,10 @@ function [sleepparams] = getsleepparameters(sleepcausal,onsett,paramplot)
 % onsett = the number of days following DST within which an effect onset is
 %   considered for parametrization (int)
 %
+% paramplot = boolean determining whether to plot the point-wise time
+%   series along with the onset and offset parameters for each participant
+%   (true) or not (false)
+%
 % Output:
 %
 % sleepparams = For each participant, outputs a struct with the following fields:
@@ -31,8 +35,9 @@ function [sleepparams] = getsleepparameters(sleepcausal,onsett,paramplot)
 %
 % Matija Čuljak, 2024
 
+% Iterate through all participants
 for i = 1:length(sleepcausal)
-
+    
     tmp_params = [];
     tmp_par = sleepcausal{i}.SeriesOutput;
 

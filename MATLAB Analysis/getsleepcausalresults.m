@@ -19,6 +19,24 @@ function [sleepcausal] = getsleepcausalresults(sourcefolder,splots,iplots)
 % iplots = boolean determening whether to plot pointwise effects for each
 %   participant file (true) or not (false).
 %
+% Output:
+%
+% sleepcausal = a cell array contianing causal impact results from all
+%   discovered files/participants. Each cell contains a struct with the
+%   following fields:
+%
+%   .SummaryStatsAverage = average summary statistics output from causal
+%       impact
+%
+%   .SummaryStatsCumulative = same as obove, but the summary statstics are
+%       for cumulative impact instead of average
+%
+%   .SeriesOutput = the time series outputs of causal impact analysis
+%
+%   .NControls = the number of controls that were used for analysis
+%
+%   .FileName = the original name of the causal impact output file
+%
 % Matija Čuljak, 2024
 
 % Get sleep causal impact reults file names
