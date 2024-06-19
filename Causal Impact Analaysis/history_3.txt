@@ -1,0 +1,12 @@
+library(CausalImpact)
+library(R.matlab)
+setwd("G:/GitHub/Paper_specific/DST_causal_impact_f/Causal Impact Analaysis")
+source("runcausalimpact.R")
+sourcefolder = "G:/Processed_data/Gatherlongitudinal_JID24h_2024_out"
+outputfolder = "G:/Processed_data/Gatherlongitudinal_JID24h_2024_out/CausalImpactROut"
+intpoint = 16
+datatype = "all"
+printprogress = TRUE
+datatype = "jid"
+startpoint = 650
+runcausalimpact(sourcefolder, outputfolder, intpoint, datatype, printprogress, startpoint)
