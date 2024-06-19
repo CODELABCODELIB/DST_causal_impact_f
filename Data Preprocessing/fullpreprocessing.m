@@ -58,6 +58,32 @@ function [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbu
 % controls = [-1 -2 1 2]; % surrounding 4 days
 % chunkdays = 15; % days surrounding event  
 %
+% Log run 30/05/2024 codelabgamma
+% addpath(genpath('G:\GitHub\Paper_specific\DST_causal_impact_f'))
+% cd ('G:\GitHub\Paper_specific\DST_causal_impact_f')
+% sourcefolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024';
+% outputfolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024_out';
+% datatype = "all";
+% sleepbuffer = 8;
+% controls = [-3 -2 -1 1 2 3];
+% chunkdays = 15;
+% functionpath = cd;
+% printprogress = true;
+% [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,sourcefolder,outputfolder,printprogress);
+%
+% Log run 19/06/2024 codelabgamma
+% addpath(genpath('G:\GitHub\Paper_specific\DST_causal_impact_f'))
+% cd ('G:\GitHub\Paper_specific\DST_causal_impact_f')
+% sourcefolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024';
+% outputfolder = 'G:\Processed_data\Gatherlongitudinal_JID24h_2024_out';
+% datatype = "sleep";
+% sleepbuffer = 8;
+% controls = [-3 -2 -1 1 2 3];
+% chunkdays = 15;
+% functionpath = cd;
+% printprogress = true;
+% [sleepspringdata, sleepautumndata] = fullpreprocessing(datatype,sleepbuffer,controls,chunkdays,sourcefolder,outputfolder,printprogress);
+% Log run 
 % Matija Čuljak, 2024
 
 % If datatype either sleep or all, run sleep data preprocessing
