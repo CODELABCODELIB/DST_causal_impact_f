@@ -94,6 +94,7 @@ if ~ anynan(tmp_dst)
             xline(tmp_fonset+15)
             xline(tmp_loffset+15)
             hold off
+            shg
             uiwait
         end
 

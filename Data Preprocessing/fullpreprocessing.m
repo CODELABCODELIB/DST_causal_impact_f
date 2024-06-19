@@ -72,7 +72,7 @@ if strcmpi(datatype,"sleep") || strcmpi(datatype,"all")
     sleepdates = getdailysleepdates(sourcefolder,sleepbuffer);
 
     % Extract DST information for sleep times
-    [sleepdstidx, sleepconidx, sleepdstseason, sleepdstdate] = getdstinfo(sleepdates,controls);
+    [sleepdstidx, sleepconidx, sleepdstseason, sleepdstdate] = getdstinfo(sleepdates,controls,-1);
 
     % Extract sleep times chunked around DST points
     [sleepseries, sleepfilterinfo] = getchunkedseries(sleepdata,sleepdstidx,sleepconidx,chunkdays);
@@ -120,7 +120,7 @@ if strcmpi(datatype,"JID") || strcmpi(datatype,"all")
         jiddates = getdailyjiddates(jiddata);
 
         % Extract DST information for daily JIDs
-        [jiddstidx, jidconidx, jiddstseason, jiddstdate] = getdstinfo(jiddates,controls);
+        [jiddstidx, jidconidx, jiddstseason, jiddstdate] = getdstinfo(jiddates,controls,0);
 
         % Extract daily JIDs chunked around DST points
         [jidseries, jidfilterinfo] = getchunkedseries(jiddaily,jiddstidx,jidconidx,chunkdays);

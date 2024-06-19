@@ -1,4 +1,4 @@
-function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
+function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls,idxfix)
 % Takes a cell array with one cell per participant containing dates of daily 
 % smartphone recordings and outputs a cell array containig the sample
 % indices of each DST transition point, the dates of the transition points,
@@ -8,7 +8,7 @@ function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
 %
 % Usage:
 %
-% [dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
+% [dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls,idxfix)
 %
 % Input: 
 %
@@ -21,6 +21,12 @@ function[dstidx, conidx, dstseason, dstdate] = getdstinfo(dailyseries,controls)
 %   many calendar months (rounded to nearest sunday) a control will be from DST.
 %   Negative values will subtract calendar months while positive values
 %   will add them.
+%
+% idxfix = optional integer used to adjust the idx of all identified DST
+%   transiton points (for example, if sleep daily date values are attributed to
+%   night instead of morning, then use -1 to be able to study the impact
+%   of the sunday of the DST transition)
+%
 %
 % Output: 
 %
@@ -52,7 +58,8 @@ for i = 1:length(dailyseries)
     % Get DST info
     tmp_dstID = isdst(tmp_dates); % mark which samples are in summer or winter time
     tmp_dstmarks = abs(diff(tmp_dstID)); % locate dst transition points
-    tmp_dstindex = find(tmp_dstmarks==1); % extract the indices of the transition points
+    tmp_dstindex = find(tmp_dstmarks==1)+idxfix; % extract the indices of the transition points
+    % Optional idx fix used to adjust idx for sleep data 
     tmp_dstdate = tmp_dates(tmp_dstindex); % store the exact date of the transition points
     
     tmp_dstseason = [];
