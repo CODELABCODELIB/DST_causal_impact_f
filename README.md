@@ -101,11 +101,12 @@ printprogress = TRUE
 startpoint = 1 ; % if starting from the first file. In case of crash change it to pre crash value. 
 
 runcausalimpact(sourcefolder, outputfolder, intpoint, datatype, printprogress, startpoint)```
-
+```
 ## Authors
 
 * **Matija Čuljak**
 * **Arko Ghosh, CODELAB, Leiden University** - *Additonal contribution*
+* **Enea Ceolini, CODELAB, Leiden University** - *Author of non-negative matrix factorization code*
 
 See also the list of [contributors](https://github.com/your/project/contributors) who participated in this project.
 
