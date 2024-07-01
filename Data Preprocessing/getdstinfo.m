@@ -59,6 +59,7 @@ for i = 1:length(dailyseries)
     tmp_dstID = isdst(tmp_dates); % mark which samples are in summer or winter time
     tmp_dstmarks = abs(diff(tmp_dstID)); % locate dst transition points
     tmp_dstindex = find(tmp_dstmarks==1)+idxfix; % extract the indices of the transition points
+    tmp_dstindex(tmp_dstindex==0) = []; 
     % Optional idx fix used to adjust idx for sleep data 
     tmp_dstdate = tmp_dates(tmp_dstindex); % store the exact date of the transition points
     
