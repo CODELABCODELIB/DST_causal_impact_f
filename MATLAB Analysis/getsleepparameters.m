@@ -53,8 +53,5 @@ for i = 1:length(sleepcausal)
 
 end
 
-% Optional summary plots of all parameters
-
-
 end
 

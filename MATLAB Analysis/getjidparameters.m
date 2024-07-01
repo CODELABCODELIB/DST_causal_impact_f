@@ -44,8 +44,8 @@ for i = 1:length(jidcausal)
     % Loop through all identified DST points
     for j = 1:length(tmp_par)
 
-        notempty = false;
         tmp_dst = tmp_par{j};
+        tmp_onjid = []; tmp_ofjid = []; tmp_pojid = []; tmp_nejid = [];
 
         % Loop throug all JID pixels
         for k = 1:numel(tmp_dst{1})
@@ -55,23 +55,25 @@ for i = 1:length(jidcausal)
             % Get parameters
             tmp_parameters = getparameters(tmp_pwdst,onsett,false);
 
-            % If not empty, store
             if ~isempty(tmp_parameters)
                 tmp_onjid(k) = tmp_parameters.Onset;
                 tmp_ofjid(k) = tmp_parameters.Offset;
                 tmp_pojid(k) = tmp_parameters.PositiveChange;
                 tmp_nejid(k) = tmp_parameters.NegativeChange;
-                notempty = true;
+            else
+                tmp_onjid(k) = nan;
+                tmp_ofjid(k) = nan;
+                tmp_pojid(k) = nan;
+                tmp_nejid(k) = nan;
             end
+
         end
 
         % Reshape back to 50x50 JIDs
-        if notempty
-            tmp_ondst{j} = reshape(tmp_onjid,50,50);
-            tmp_ofdst{j} = reshape(tmp_ofjid,50,50);
-            tmp_podst{j} = reshape(tmp_pojid,50,50);
-            tmp_nedst{j} = reshape(tmp_nejid,50,50);
-        end
+        tmp_ondst{j} = reshape(tmp_onjid,50,50);
+        tmp_ofdst{j} = reshape(tmp_ofjid,50,50);
+        tmp_podst{j} = reshape(tmp_pojid,50,50);
+        tmp_nedst{j} = reshape(tmp_nejid,50,50);
 
     end
 

@@ -136,8 +136,9 @@ if iplots == true
             
 
         end
+        shg
         uiwait
-
+        
     end
 
 end
