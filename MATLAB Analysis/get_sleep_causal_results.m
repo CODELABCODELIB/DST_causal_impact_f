@@ -1,4 +1,4 @@
-function [sleepcausal] = getsleepcausalresults(sourcefolder,splots,iplots)
+function [sleepcausal] = get_sleep_causal_results(sourcefolder,splots,iplots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
@@ -6,7 +6,7 @@ function [sleepcausal] = getsleepcausalresults(sourcefolder,splots,iplots)
 %
 % Usage:
 %
-% [sleepcausal] = getsleepcausalresults(sourcefolder,plots)
+% [sleepcausal] = get_sleep_causal_results(sourcefolder,splots,iplots)
 %
 % Input:
 % 

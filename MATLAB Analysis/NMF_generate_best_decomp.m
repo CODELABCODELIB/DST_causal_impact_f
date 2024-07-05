@@ -17,6 +17,7 @@ function NMF_generate_best_decomp(d,IDX)
 % by Enea Ceolini, Leiden University 
 
 load('./preferred_ranks.mat', 'preferred_ranks')
+load('./JID_Pooled.mat','pooled_jids')
 
 % SPAMS installation paths
 addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6');
@@ -24,10 +25,10 @@ addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab
 
 %%
 
-n_scales = size(d, 2);
+n_scales = size(pooled_jids, 2);
 
 K = preferred_ranks(IDX); 
-masked_a = reshape(squeeze(d(IDX, :, :, :)), n_scales, 2500);
+masked_a = reshape(squeeze(pooled_jids(IDX, :, :, :)), n_scales, 2500);
 
 % nan-guard
 masked_a(isnan(masked_a)) = 0;

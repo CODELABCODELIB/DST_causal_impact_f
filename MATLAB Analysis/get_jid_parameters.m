@@ -1,11 +1,11 @@
-function [jidparams] = getjidparameters(jidcausal,onsett,jidplots)
+function get_jid_parameters(onsett,jidplots)
 % Takes a cell array contining structs with outputs of causal impact analysis
 % and uses point-wise effect in the time series outputs to obtain
 % parameters measuring the onset, offset and effect of DST on JID data. 
 %
 % Usage:
 %
-% [jidparams] = getjidparameters(jidcausal,onsett,paramplot)
+% get_jid_parameters(jidcausal,onsett,jidplots)
 %
 % Input:
 %
@@ -34,70 +34,74 @@ function [jidparams] = getjidparameters(jidcausal,onsett,jidplots)
 %
 % Matija Čuljak, 2024
 
+% Load reshaped causal results
+load('./JID_causal_shaped.mat','SeriesOutput','FileNames')
+
 % Loop through all parctipants
-for i = 1:length(jidcausal)
+for i = 1:length(SeriesOutput)
 
     % Reset objects in nested loop
-    tmp_ondst = []; tmp_ofdst = []; tmp_podst = []; tmp_nedst = [];
-    tmp_par = jidcausal{i}.SeriesOutput;
+    ondst = []; ofdst = []; podst = []; nedst = [];
+    par = SeriesOutput{i};
 
     % Loop through all identified DST points
-    for j = 1:length(tmp_par)
+    for j = 1:length(par)
 
-        tmp_dst = tmp_par{j};
-        tmp_onjid = []; tmp_ofjid = []; tmp_pojid = []; tmp_nejid = [];
+        dst = par{j};
+        onjid = []; ofjid = []; pojid = []; nejid = [];
 
         % Loop throug all JID pixels
-        for k = 1:numel(tmp_dst{1})
+        for k = 1:numel(dst{1})
 
             % Get pointwise effect and CI series
-            tmp_pwdst = [tmp_dst{9}{k} tmp_dst{10}{k} tmp_dst{11}{k}];
+            pwdst = [dst{1}{k} dst{2}{k} dst{3}{k}];
             % Get parameters
-            tmp_parameters = getparameters(tmp_pwdst,onsett,false);
+            parameters = getparameters(pwdst,onsett,false);
 
-            if ~isempty(tmp_parameters)
-                tmp_onjid(k) = tmp_parameters.Onset;
-                tmp_ofjid(k) = tmp_parameters.Offset;
-                tmp_pojid(k) = tmp_parameters.PositiveChange;
-                tmp_nejid(k) = tmp_parameters.NegativeChange;
+            if ~isempty(parameters)
+                onjid(k) = parameters.Onset;
+                ofjid(k) = parameters.Offset;
+                pojid(k) = parameters.PositiveChange;
+                nejid(k) = parameters.NegativeChange;
             else
-                tmp_onjid(k) = nan;
-                tmp_ofjid(k) = nan;
-                tmp_pojid(k) = nan;
-                tmp_nejid(k) = nan;
+                onjid(k) = nan;
+                ofjid(k) = nan;
+                pojid(k) = nan;
+                nejid(k) = nan;
             end
 
         end
 
         % Reshape back to 50x50 JIDs
-        tmp_ondst{j} = reshape(tmp_onjid,50,50);
-        tmp_ofdst{j} = reshape(tmp_ofjid,50,50);
-        tmp_podst{j} = reshape(tmp_pojid,50,50);
-        tmp_nedst{j} = reshape(tmp_nejid,50,50);
+        ondst{j} = reshape(onjid,50,50);
+        ofdst{j} = reshape(ofjid,50,50);
+        podst{j} = reshape(pojid,50,50);
+        nedst{j} = reshape(nejid,50,50);
 
     end
 
     % Store all DST results for participant
-    jidparams{i}.Onset = tmp_ondst;
-    jidparams{i}.Offset = tmp_ofdst;
-    jidparams{i}.PositiveChange = tmp_podst;
-    jidparams{i}.NegativeChange = tmp_nedst;
+    Onset{i} = ondst;
+    Offset{i} = ofdst;
+    PositiveChange{i} = podst;
+    NegativeChange{i} = nedst;
 
-    if jidplots == true && ~isempty(tmp_ofdst{1})
-        %% Plot all paramaters across JID
+    %% Optional Plots %% 
+    if jidplots == true && ~isempty(ofdst{1})
+        
 
         % Take all parameters
         tiledlayout(2,2)
 
-        tmp_all{1} = tmp_ondst{1};
-        tmp_all{2} = tmp_ofdst{1};
-        tmp_all{3} = tmp_podst{1};
-        tmp_all{4} = tmp_nedst{1};
-        tmp_varnames = {['Onset time (days)'] ['Offset time (days)'] ['Total positive impact'] ['Total negative impact'] };
+        all{1} = ondst{1};
+        all{2} = ofdst{1};
+        all{3} = podst{1};
+        all{4} = nedst{1};
+        varnames = {['Onset time (days)'] ['Offset time (days)'] ['Total positive impact'] ['Total negative impact'] };
 
-        for j = 1:length(tmp_all)
+        for j = 1:length(all)
             nexttile
-            hplot = heatmap(tmp_all{j});
+            hplot = heatmap(all{j});
             hplot.GridVisible = "off";
             hplot.Colormap = gray;
             % Change ticks
@@ -116,7 +120,7 @@ for i = 1:length(jidcausal)
             hplot.YDisplayData=flip(hplot.YDisplayData);
             % Color Bar Label
             hs = struct(hplot);
-            ylabel(hs.Colorbar, tmp_varnames{j});
+            ylabel(hs.Colorbar, varnames{j});
             % Change axis labels
             hplot.XLabel = 'ITI(k)[s]';
             hplot.YLabel = 'ITI(k+1)[s]';
@@ -125,18 +129,17 @@ for i = 1:length(jidcausal)
 
         set(gcf, 'Position',  [100, 100, 800*1.5, 700*1.5])
 
-        if strcmp('Autumn',jidcausal{i}.FileName(15:20)); tmp_season = "Autumn"; 
-        else ; tmp_season = "Spring";
+        if strcmp('Autumn',FileNames{i}(15:20)); season = "Autumn"; 
+        else ; season = "Spring";
         end
         
-        sgtitle(append("File ", jidcausal{i}.FileName(22:61)," ", tmp_season, " Transition"))
+        sgtitle(append("File ", FileNames{i}(22:61)," ", season, " Transition"))
 
         uiwait
     end
 end
 
-
-
-
+% Save results of parametrization
+save('./JID_parameters.mat','Onset','Offset','PositiveChange','NegativeChange');
 
 end

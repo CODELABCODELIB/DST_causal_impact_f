@@ -64,8 +64,6 @@ for i = 1:length(sleepparams)
 
 end
 
-% Put everything in an output variable (cell or struct or something)
-
 % FDR adjustment
 padjust = fdr_BH([p_spring p_autumn],0.05);
 

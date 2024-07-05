@@ -4,8 +4,11 @@ function NMF_find_best_rank(n_subs)
 %
 % Usage:
 %
+% NMF_find_best_rank(n_subs)
+%   
 % Input:
 % 
+% n_subs = number of subjects that were run through cross-validation
 %
 % Code adapted from:
 % https://github.com/codelableidenvelux/Multi_dayOscillations_2022/blob/main/find_best_rank_v5.m

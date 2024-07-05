@@ -1,11 +1,11 @@
-function [sleepparams] = getsleepparameters(sleepcausal,onsett,paramplot)
+function [sleepparams] = get_sleep_parameters(sleepcausal,onsett,paramplot)
 % Takes a cell array contining structs with outputs of causal impact analysis
 % and uses point-wise effect in the time series outputs to obtain four 
 % parameters measuring the onset, offset and effect of DST on sleep data. 
 %
 % Usage:
 %
-% getsleepparameters(sleepcausal,onsett,paramplot)
+% get_sleep_parameters(sleepcausal,onsett,paramplot)
 %
 % Input:
 %

@@ -1,4 +1,4 @@
-function NMF_clustering(d)
+function NMF_clustering()
 %
 % - Cluster of meta-rhythms 
 % - Extraction of period ranges
@@ -7,16 +7,15 @@ function NMF_clustering(d)
 % Dependencies:
 % - Wavelet Toolbox for 1D clustering
 % 
-%
 % Code adapted from:
 % https://github.com/codelableidenvelux/Multi_dayOscillations_2022/blob/main/subject_level_nmf_pers_rank_short.m
 % by Enea Ceolini, Leiden University 
 
-%load('./data/ape_padded_and_non_padded_v5.mat')
-%load('./data/ForCluster.mat', 'Period')
+load('./JID_Pooled.mat','pooled_jids')
 load('./preferred_ranks.mat')
+
 %% select tensor to use
-active_tensor = d;
+active_tensor = pooled_jids;
 
 %% initialization
 

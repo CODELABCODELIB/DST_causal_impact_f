@@ -1,18 +1,14 @@
-function NMF_CV(d,IDX)
+function NMF_CV(IDX)
 % Subject level cross-validation for finding the best rank for NNMF.
 % Creates new folder in current directory with results for each participan.
 %
 % Usage:
 %
-% NMF_CV(d,IDX)
+% NMF_CV(IDX)
 %
 % Input:
-%
-% d = a 4-D matrix containing 50x50 JID matrices for each participant, with
-%   each JID pixel having 31 days of point-wise impact data from causal
-%   impact analysis
 % 
-% IDX = index of participant to perform cross-validation
+% IDX = index of participant for which to perform cross-validation
 %
 % Dependencies:
 % - Statistics and machine learning toolbox for random sampling
@@ -24,6 +20,7 @@ function NMF_CV(d,IDX)
 %
 % Matija Čuljak, 2024
 
+load('./JID_Pooled.mat','pooled_jids')
 
 fprintf("Received %d\n", IDX)
 
@@ -32,7 +29,7 @@ addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab
 addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6\build\');
 
 %% intiialization
-n_scales = size(d, 2);
+n_scales = size(pooled_jids, 2);
 
 numPatterns = 3:14; % dictionary sizes
 numRep = 100;
@@ -45,7 +42,7 @@ test_err = zeros(length(numPatterns), numRep);
 split = 0.9;
 
 % Reshape 15x50x50 matrix to 15x2500
-masked_a = reshape(squeeze(d(IDX, :, :, :)), n_scales, 2500);
+masked_a = reshape(squeeze(pooled_jids(IDX, :, :, :)), n_scales, 2500);
 
 % nan-guard
 masked_a(isnan(masked_a)) = 0;
