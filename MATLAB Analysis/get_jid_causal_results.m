@@ -96,7 +96,7 @@ for i = 1:length(jidfiles) % loop through all found files
 end
 
 % Save files
-save('./JID_causal_shaped.mat','SummaryStatsAverage','SummaryStatsCumulative','SeriesOutput','NControls','FileNames');
+save('./JID_causal_shaped.mat','SummaryStatsAverage','SummaryStatsCumulative','SeriesOutput','NControls','FileNames','-v7.3');
 
 
 

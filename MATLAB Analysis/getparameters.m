@@ -49,10 +49,10 @@ if ~ anynan(tmp_dst)
     tmp_issig = ~(tmp_pwupper >= 0 & tmp_pwlower <= 0);
 
     % Find all onsets within the threshold number of days
-    tmp_onset = find((diff(tmp_issig(17:(16+onsett))))==1)+1;
+    tmp_onset = find((diff(tmp_issig(16:(16+onsett))))==1)+1;
     
     % If sample 1 is significant, add as first onset
-    if tmp_issig(17) == 1 ; tmp_onset = [1 ; tmp_onset] ; end
+    if tmp_issig(16) == 1 ; tmp_onset = [1 ; tmp_onset] ; end
 
     % If any onsets found, obtain parameters
     if ~isempty(tmp_onset)

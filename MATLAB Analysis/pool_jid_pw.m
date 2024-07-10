@@ -11,8 +11,6 @@ function pool_jid_pw(fdr,neighbour,ncon)
 %
 % Input:
 %
-% jidcausal = a cell array contining structs with output from causal impact
-%   analysis
 %
 % fdr = a boolean which determines whether JID pixels will be thresholded
 %   using FDR-corrected p-values (true) or raw p-values (false)
@@ -20,65 +18,130 @@ function pool_jid_pw(fdr,neighbour,ncon)
 % neighbour = an integer value which is used to determine how many
 %   neighbouring significant pixels are needed for a pixel to pass
 %   thresholding. For example, 0 = no neighbouring pixels required (all significant pixels
-%   used), 7 = the maximum number of possible surrounding pixels (3x3
+%   used), 8 = the maximum number of possible surrounding pixels (3x3
 %   window in 2d space)
-%   
+%
+%   Note: setting neighbour value higher than 3 will exclude all corner pixels,
+%   and higher than 5 will exclude all other edge pixels.
+%
 % ncon = an integer determening the minimum number of controls required
 %   for each DST event to be included in pooled output
 %
 % Matija Čuljak, 2024
 
-pix_pw = zeros(2500,15);
+pix_pw = zeros(2500,16);
+sc = 0;
+ac = 0;
+problem_dat = [];
 
-load('./JID_parameters.mat','Onset')
-load('./JID_causal_shaped.mat','SeriesOutput','SummaryStatsAverage','NControls')
+load('./JID_parameters.mat','Onset','NegativeChange','PositiveChange')
+load('./JID_causal_shaped.mat','SummaryStatsAverage','NControls','SeriesOutput','FileNames')
 
+% Iterate through all DST events
 for i = 1:length(SeriesOutput)
+    for j = 1:length(SeriesOutput{i})
 
-    sub_ser = SeriesOutput{i};
-    sub_sum = SummaryStatsAverage{i};
-    sub_on = Onset{i};
-    sub_con = NControls{i}(1);
+        dst_ser = SeriesOutput{i}{j}{1};
+        dst_sum = SummaryStatsAverage{i}{j}{15};
+        dst_pos = PositiveChange{i}{j};
+        dst_neg = NegativeChange{i}{j};
+        dst_on = Onset{i}{j};
+        dst_con = NControls{i}(j);
 
-    % Iterate through JID pixels
-    for j = 1:2500
+        if ~all(dst_sum(:)==dst_sum(end))
 
-        pix_pw(j,:) = sub_ser{1}{1}{j}(17:end); % only keep data points after DST (idx 17 onward)
+            % Iterate through JID pixels
+            for k = 1:2500
 
-        if ~isempty(sub_on) 
-            pix_p(j,:) = sub_sum{1}{15}(j); % get p-value of pixel IF onset within threhsold days found
+                pix_pw(k,:) = dst_ser{k}(16:end); % only keep data points after DST (idx 16 onward)
+
+                if ~isempty(dst_on)
+                    pix_p(k,:) = dst_sum(k); % get p-value of pixel IF onset within threhsold days found
+                else
+                    pix_p(k,:) = NaN;
+                end
+
+            end
+            
+            % Create filtering mask
+            if fdr == true ; pix_p = fdr_BH(pix_p,0.05)'; end % FDR correction
+
+            % Neighbourhood search
+            mat_p = reshape(pix_p,50,50);               % Get 50x50 mat of p-values
+            mask_p = mat_p;                             % Create mask
+            mask_p(mask_p >= 0.05 | isnan(mask_p)) = 0; % where non-sig. and nan = 0
+            mask_p(mask_p ~= 0) = 1;                    % and sig. values = 1
+            K = [1 1 1; 1 0 1; 1 1 1];                  % set convolution kernel as 3x3 window
+            n_neighbour = conv2(mask_p,K,'same');       % sum up neighborhood for each pixel
+
+            % Get logi matrix with only pixels that pass all filtering criteria
+            mat_thresh = ~(mat_p < 0.05 & n_neighbour >= neighbour) | isnan(mat_p);
+            
+            % Obtain matrices for figure 2
+            mat_effect = ~mat_thresh;                             % sig. effect binary matrix
+            mat_pos_effect = mat_effect  & dst_pos + dst_neg > 0; % pos. effect
+            mat_neg_effect = mat_effect  & dst_pos + dst_neg < 0; % neg. effect
+            mat_effect_onset = dst_on;                            % Onset of significant effect 
+            mat_effect_onset(mat_thresh) = 0;                     
+            mat_pos_onset = dst_on;                               % Onset of pos. effect 
+            mat_pos_onset(mat_thresh & dst_pos + dst_neg < 0) = 0;
+            mat_neg_onset = dst_on;                               % Onset of neg. effect 
+            mat_neg_onset(mat_thresh & dst_pos + dst_neg > 0) = 0;
+            
+            mat_pw = reshape(pix_pw',16,50,50); % reshape pw back to matrix
+        
+             if dst_con >= ncon
+                % Check whether current DST event is spring or autumn
+                if strcmp('Autumn',FileNames{i}(15:20))
+
+                    ac = ac + 1;
+                    jid_autumn_effect{ac} = double(mat_effect);
+                    jid_autumn_pos{ac} = double(mat_pos_effect);
+                    jid_autumn_neg{ac} = double(mat_neg_effect);
+                    jid_autumn_onset{ac} = double(mat_effect_onset);
+                    jid_autumn_pos_onset{ac} = double(mat_pos_onset);
+                    jid_autumn_neg_onset{ac} = double(mat_neg_onset);
+
+                    if sum(sum(double(mat_effect))) > 1
+                    pooled_jids_autumn(ac, :, :, :) = mat_pw;
+                    end
+
+                    original_idx_autumn(ac) = i; % store original sub idx
+
+                else
+
+                    sc = sc + 1;
+                    jid_spring_effect{sc} = double(mat_effect);
+                    jid_spring_pos{sc} = double(mat_pos_effect);
+                    jid_spring_neg{sc} = double(mat_neg_effect);
+                    jid_spring_onset{sc} = double(mat_effect_onset);
+                    jid_spring_pos_onset{sc} = double(mat_pos_onset);
+                    jid_spring_neg_onset{sc} = double(mat_neg_onset);
+                    
+                    if sum(sum(double(mat_effect))) > 1
+                    pooled_jids_spring(sc, :, :, :) = mat_pw;
+                    end
+
+                    original_idx_spring(sc) = i;
+                   
+                end
+
+             end
+
         else
-            pix_p(j,:) = NaN;
+            problem_dat = [problem_dat {i,j}];
         end
+        
 
-    end
-
-    if fdr == true ; pix_p = fdr_BH(pix_p,0.05)'; end % FDR correction
-
-    % Neighbourhood search
-    mat_p = reshape(pix_p,50,50);               % Get 50x50 mat of p-values
-    mask_p = mat_p;                             % Create mask
-    mask_p(mask_p >= 0.05 | isnan(mask_p)) = 0; % where non-sig. and nan = 0
-    mask_p(mask_p ~= 0) = 1;                    % and sig. values = 1
-    K = ones(3,3);                              % set convolution kernel as 3x3 window
-    n_neighbour = conv2(mask_p,K,'same');       % sum up neighborhood for each pixel
-
-    % threshold pixels without enough surrounding significant neighbors
-    mat_thresh = reshape((~(mat_p < 0.05 & n_neighbour >= neighbour) | isnan(mat_p) ),1,2500);
-    pix_pw(mat_thresh,:) = zeros;
-
-    % Reshape filtered data to Nx15x50x50 matrix
-    mat = reshape(pix_pw',15,50,50);
-
-    if sub_con >= ncon % if enough controls, store in 4D matrix
-        pooled_jids(i, :, :, :) = mat;
     end
 
 end
-
+    
 % Store files
-
-save('/JID_Pooled.mat','pooled_jids')
-
+save('./JID_Pooled_Pointwise.mat','pooled_jids_autumn','pooled_jids_spring')
+save('./JID_Pooled_Effect.mat','jid_autumn_effect','jid_autumn_pos', ...
+    'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...
+    'jid_autumn_neg_onset','jid_spring_effect','jid_spring_pos', ...
+    'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
 
 end

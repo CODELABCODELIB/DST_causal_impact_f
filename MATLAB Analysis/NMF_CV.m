@@ -1,14 +1,24 @@
-function NMF_CV(IDX)
-% Subject level cross-validation for finding the best rank for NNMF.
-% Creates new folder in current directory with results for each participan.
+function NMF_CV(IDX,minR,maxR,season)
+% DST event-level cross-validation for finding the best rank for NNMF.
+% Creates new folder structure in current directory with results of
+% cross-validation for each rank.
 %
 % Usage:
 %
-% NMF_CV(IDX)
+% NMF_CV(IDX,minR,maxR,season)
 %
 % Input:
 % 
-% IDX = index of participant for which to perform cross-validation
+% IDX = index of DST event for which to perform cross-validation
+%
+% minR = the minimum ranks/patterns to run cross validation for as integer
+%
+% maxR = the maximum ranks/patterns as integer
+%
+% ex: minR = 1 and maxR = 4 will run cross-validation for ranks 1 through 4
+%
+% season = a string determening whether to run CV on spring DST data ('spring') or
+%   autumn DST data ('autumn') sets.
 %
 % Dependencies:
 % - Statistics and machine learning toolbox for random sampling
@@ -20,7 +30,14 @@ function NMF_CV(IDX)
 %
 % Matija Čuljak, 2024
 
-load('./JID_Pooled.mat','pooled_jids')
+if strcmp('spring',season)
+    load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');
+    pooled_jids = pooled_jids_spring;
+elseif strcmp('autumn',season)
+    load('./JID_Pooled_Pointwise.mat','pooled_jids_autumn');
+    pooled_jids = pooled_jids_autumn;
+end
+
 
 fprintf("Received %d\n", IDX)
 
@@ -31,7 +48,7 @@ addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab
 %% intiialization
 n_scales = size(pooled_jids, 2);
 
-numPatterns = 3:14; % dictionary sizes
+numPatterns = minR:maxR; % dictionary sizes
 numRep = 100;
 lambda = 0;         % sparsity control for the coefficients alpha
 gamma1 = 0;         % sparsity control on the dictionary patterns
@@ -44,8 +61,9 @@ split = 0.9;
 % Reshape 15x50x50 matrix to 15x2500
 masked_a = reshape(squeeze(pooled_jids(IDX, :, :, :)), n_scales, 2500);
 
-% nan-guard
-masked_a(isnan(masked_a)) = 0;
+% Take out NaNs and save their idx
+nan_idx = all(isnan(masked_a),1);
+masked_a(:,nan_idx) = [];
 
 % Make matrix non-negative
 mm = min(masked_a, [], 1); % get matrix minimum for each day (column)
@@ -59,7 +77,7 @@ for k = 1:length(numPatterns)
     K = numPatterns(k); % randomly select K columns
     ind = randsample(1:size(X,2),K); % from the data matrix X
     D0 = X(:,ind);
-    path = ['./staNMFDicts/SUB',num2str(IDX),'/CV/K=',num2str(K),'/'];
+    path = [['./staNMFDicts' season '/DST'],num2str(IDX),'/CV/K=',num2str(K),'/'];
     mkdir(path);
 
     param.mode = 2;
@@ -77,7 +95,8 @@ for k = 1:length(numPatterns)
 
     % For each fixed dictionary K, repeat NMF for 100 times, each with a different initial value
     for i = 1:numRep
-        fprintf("SUB %d - RANK %d - rep %d \n", IDX, K, i);
+
+        fprintf("DST %d - RANK %d - rep %d \n", IDX, K, i);
         mask = rand(size(X)) > (1 - split);
         m_a = X .* mask;
         
@@ -104,8 +123,9 @@ for k = 1:length(numPatterns)
     end
 end
 
-path = ['./staNMFDicts/SUB',num2str(IDX),'/CV/'];
+path = [['./staNMFDicts' season '/DST'],num2str(IDX),'/CV/'];
 save([path,'train_test_CV.mat'], 'train_err', 'test_err');
+save([['./staNMFDicts' season '/DST'],num2str(IDX),'/nan_idx.mat'],'nan_idx')
 
 
 end

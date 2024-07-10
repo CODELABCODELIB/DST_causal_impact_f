@@ -1,5 +1,5 @@
-function NMF_generate_best_decomp(d,IDX)
-% Generate the best set of meta-behaviours/meta-rhytms for each subject
+function NMF_generate_best_decomp(IDX,season)
+% Generate the best set of meta-behaviours/meta-rhytms for each DST event.
 % Given the best rank coming from the cross-validation, we do the following
 % to find the more stable decomposition:
 % - Repeat the decomposition 1000 times
@@ -8,6 +8,17 @@ function NMF_generate_best_decomp(d,IDX)
 % - Select as most stable the decomposition with the highest correlation
 % coefficient.
 %
+% Usage:
+%
+% NMF_generate_best_decomp(IDX,season)
+%
+% Input:
+% 
+% IDX = index of DST event for which to perform cross-validation
+%
+% season = a string determening whether to run CV on spring DST data ('spring') or
+%   autumn DST data ('autumn') sets.
+%
 % Dependencies:
 % - Statistics and machine learning toolbox for random sampling
 % - SPAMS package for generating dictionaries 
@@ -15,9 +26,19 @@ function NMF_generate_best_decomp(d,IDX)
 % Code adapted from:
 % https://github.com/codelableidenvelux/Multi_dayOscillations_2022/blob/main/generate_best_D_short.m 
 % by Enea Ceolini, Leiden University 
+%
+% Matija Čuljak, 2024
 
-load('./preferred_ranks.mat', 'preferred_ranks')
-load('./JID_Pooled.mat','pooled_jids')
+
+load(['.\preferred_ranks_',season,'.mat'], 'preferred_ranks')
+
+if strcmp('spring',season)
+    load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');
+    pooled_jids = pooled_jids_spring;
+elseif strcmp('autumn',season)
+    load('./JID_Pooled_Pointwise.mat','pooled_jids_autumn');
+    pooled_jids = pooled_jids_autumn;
+end
 
 % SPAMS installation paths
 addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6');
@@ -30,8 +51,8 @@ n_scales = size(pooled_jids, 2);
 K = preferred_ranks(IDX); 
 masked_a = reshape(squeeze(pooled_jids(IDX, :, :, :)), n_scales, 2500);
 
-% nan-guard
-masked_a(isnan(masked_a)) = 0;
+% Take out columns with nans (causal impact analysis failed)
+masked_a(:,all(isnan(masked_a),1)) = [];
 
 mm = min(masked_a, [], 1); % Add global minumum to matrix
 masked_a = masked_a - min(mm);
@@ -47,7 +68,7 @@ gamma1 = 0;         % sparsity control on the dictionary patterns
 ind = randsample(1:size(X,2),K); % randomly select K columns
 D0 = X(:,ind); % from the data matrix X
 
-path = ['./staNMFDicts/SUB',num2str(IDX),'/best/K=',num2str(K),'/'];
+path = [['./staNMFDicts' season '/DST'],num2str(IDX),'/best/K=',num2str(K),'/'];
 mkdir(path);
 
 param.mode = 2;
@@ -117,7 +138,7 @@ load(loadPath, 'D');
 
 H = mexLasso(X,D,param);
 
-path = ['./staNMFDicts/SUB',num2str(IDX),'/best/best_WH.mat'];
+path = [['./staNMFDicts' season '/DST'],num2str(IDX),'/best/best_WH.mat'];
 W = D;
 save(path, 'W', 'H')
 end
