@@ -29,6 +29,64 @@ function NMF_CV(IDX,minR,maxR,season)
 % by Enea Ceolini, Leiden University 
 %
 % Matija Čuljak, 2024
+%
+% Log Run 14/06/2024
+%
+% %% Add all function paths
+% functionpath = '/home/matija/GitRepos/DST_causal_impact_f-main/MATLAB Analysis';
+% causalfolder = '/mnt/BETA1T/Matija/Gatherlongitudinal_JID24h_2024_out/CausalImpactROut';
+% addpath(functionpath)
+% 
+% onsett = 10;
+% plots = false;
+% jidplots = false;
+% fdr = true; neighbour = 5; ncon = 1;
+% minR = 1; maxR = 3;
+% 
+% % Compile JID results
+% get_jid_causal_results(causalfolder,plots);
+% 
+% % Extract parameters
+% get_jid_parameters(onsett,jidplots);
+% 
+% % Pool all participant data, threshold and reshape to prep for NNMF
+% pool_jid_pw(fdr,neighbour,ncon)
+% 
+% cd('/mnt/BETA1T/Matija/JID_NNMF_out')
+% 
+% % Non-Negative Matrix Factorization (spring dataset)
+% for i = 159:869
+% 
+%     % Cross-validation
+%     NMF_CV(i,minR,maxR,'spring')
+% 
+% end
+% 
+% % Find best rank
+% NMF_find_best_rank(869,minR,maxR,'spring')
+% 
+% for i = 320:869
+%     % Find best decomposition
+%     NMF_generate_best_decomp(i,'spring')
+% end
+% 
+% % Non-Negative Matrix Factorization (autumn dataset)
+% for i = 1:795
+%     % Cross-validation
+%     NMF_CV(i,minR,maxR,'autumn')
+% end
+% 
+% % Find best rank
+% NMF_find_best_rank(795,minR,maxR,'autumn')
+% 
+% 
+% for i = 1:795
+%    % Find best decomposition
+%     NMF_generate_best_decomp(i,'autumn')
+% end
+% 
+% %
+
 
 if strcmp('spring',season)
     load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');

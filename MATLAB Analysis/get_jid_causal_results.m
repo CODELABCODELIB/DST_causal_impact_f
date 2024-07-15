@@ -102,38 +102,40 @@ save('./JID_causal_shaped.mat','SummaryStatsAverage','SummaryStatsCumulative','S
 
 %% OPTIONAL PLOTS %%
 
-for i = 1:length(jidfiles)
+
 if plots == true
 
-    tiledlayout('flow')
-    nexttile
-    % Average p-value plot
-    plotsum = SummaryStatsAverage{i}{1}{15};
-    hplot = heatmap(plotsum,'ColorLimits',[0 0.05]);
-    hplot.YDisplayData=flip(hplot.YDisplayData);
-    hplot.GridVisible = "off";
-    title(append("File ", num2str(i)," average p-values"))
+    for i = 1:length(jidfiles)
 
-    % Average absolute effect plot
-    nexttile
-    plotabs = SummaryStatsAverage{i}{1}{6};
-    plotabs(plotsum > 0.05) = 0;
-    hplot = heatmap(plotabs);
-    hplot.YDisplayData=flip(hplot.YDisplayData);
-    hplot.GridVisible = "off";
-    title(append("File ", num2str(i)," average absolute effect"))
+        tiledlayout('flow')
+        nexttile
+        % Average p-value plot
+        plotsum = SummaryStatsAverage{i}{1}{15};
+        hplot = heatmap(plotsum,'ColorLimits',[0 0.05]);
+        hplot.YDisplayData=flip(hplot.YDisplayData);
+        hplot.GridVisible = "off";
+        title(append("File ", num2str(i)," average p-values"))
 
-    % Average relative effect plot
-    nexttile
-    plotrel = SummaryStatsAverage{i}{1}{10};
-    plotrel(plotsum > 0.05) = 0;
-    hplot = heatmap(plotrel);
-    hplot.YDisplayData=flip(hplot.YDisplayData);
-    hplot.GridVisible = "off";
-    title(append("File ", num2str(i)," average relative effect"))
+        % Average absolute effect plot
+        nexttile
+        plotabs = SummaryStatsAverage{i}{1}{6};
+        plotabs(plotsum > 0.05) = 0;
+        hplot = heatmap(plotabs);
+        hplot.YDisplayData=flip(hplot.YDisplayData);
+        hplot.GridVisible = "off";
+        title(append("File ", num2str(i)," average absolute effect"))
 
-    uiwait
+        % Average relative effect plot
+        nexttile
+        plotrel = SummaryStatsAverage{i}{1}{10};
+        plotrel(plotsum > 0.05) = 0;
+        hplot = heatmap(plotrel);
+        hplot.YDisplayData=flip(hplot.YDisplayData);
+        hplot.GridVisible = "off";
+        title(append("File ", num2str(i)," average relative effect"))
+
+        uiwait
+    end
 end
-
 
 end

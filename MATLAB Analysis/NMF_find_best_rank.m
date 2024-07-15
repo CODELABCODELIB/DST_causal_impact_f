@@ -33,6 +33,6 @@ for IDX = 1:n_events
     preferred_ranks(IDX) = ranks(best_rank_idx);
 end
 
-save(['.\preferred_ranks_',season,'.mat'], 'preferred_ranks')
+save(['./preferred_ranks_',season,'.mat'], 'preferred_ranks')
 
 end

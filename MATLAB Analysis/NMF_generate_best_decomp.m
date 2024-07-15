@@ -30,7 +30,7 @@ function NMF_generate_best_decomp(IDX,season)
 % Matija Čuljak, 2024
 
 
-load(['.\preferred_ranks_',season,'.mat'], 'preferred_ranks')
+load(['./preferred_ranks_',season,'.mat'], 'preferred_ranks')
 
 if strcmp('spring',season)
     load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');

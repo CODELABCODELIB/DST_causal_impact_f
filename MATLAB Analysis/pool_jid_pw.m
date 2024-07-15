@@ -11,7 +11,6 @@ function pool_jid_pw(fdr,neighbour,ncon)
 %
 % Input:
 %
-%
 % fdr = a boolean which determines whether JID pixels will be thresholded
 %   using FDR-corrected p-values (true) or raw p-values (false)
 %
@@ -27,12 +26,16 @@ function pool_jid_pw(fdr,neighbour,ncon)
 % ncon = an integer determening the minimum number of controls required
 %   for each DST event to be included in pooled output
 %
+% Dependencies:
+% - Requires the Multiple Testing Toolbox for FDR correction
+% 
+%
 % Matija Čuljak, 2024
 
 pix_pw = zeros(2500,16);
 sc = 0;
 ac = 0;
-problem_dat = [];
+rep_dat = [];
 
 load('./JID_parameters.mat','Onset','NegativeChange','PositiveChange')
 load('./JID_causal_shaped.mat','SummaryStatsAverage','NControls','SeriesOutput','FileNames')
@@ -76,18 +79,29 @@ for i = 1:length(SeriesOutput)
 
             % Get logi matrix with only pixels that pass all filtering criteria
             mat_thresh = ~(mat_p < 0.05 & n_neighbour >= neighbour) | isnan(mat_p);
-            
+
             % Obtain matrices for figure 2
-            mat_effect = ~mat_thresh;                             % sig. effect binary matrix
-            mat_pos_effect = mat_effect  & dst_pos + dst_neg > 0; % pos. effect
-            mat_neg_effect = mat_effect  & dst_pos + dst_neg < 0; % neg. effect
-            mat_effect_onset = dst_on;                            % Onset of significant effect 
-            mat_effect_onset(mat_thresh) = 0;                     
-            mat_pos_onset = dst_on;                               % Onset of pos. effect 
+            mat_effect = double(~mat_thresh);                             
+            mat_effect(isnan(mat_p)) = NaN;
+            % Pos. effect
+            mat_pos_effect =  double(~mat_thresh  & dst_pos + dst_neg > 0); 
+            mat_pos_effect(isnan(mat_p)) = NaN;
+            % Neg. effect
+            mat_neg_effect =  double(~mat_thresh  & dst_pos + dst_neg < 0);
+            mat_neg_effect(isnan(mat_p)) = NaN; 
+            % Onset of significant effect 
+            mat_effect_onset = dst_on;                            
+            mat_effect_onset(mat_thresh) = 0;
+            mat_effect_onset(isnan(mat_p)) = NaN;
+            % Onset of positive effect
+            mat_pos_onset = dst_on;                               
             mat_pos_onset(mat_thresh & dst_pos + dst_neg < 0) = 0;
-            mat_neg_onset = dst_on;                               % Onset of neg. effect 
+            mat_pos_onset(isnan(mat_p)) = NaN;
+            % Onset of negative effect
+            mat_neg_onset = dst_on;                          
             mat_neg_onset(mat_thresh & dst_pos + dst_neg > 0) = 0;
-            
+            mat_neg_onset(isnan(mat_p)) = NaN;
+
             mat_pw = reshape(pix_pw',16,50,50); % reshape pw back to matrix
         
              if dst_con >= ncon
@@ -95,12 +109,12 @@ for i = 1:length(SeriesOutput)
                 if strcmp('Autumn',FileNames{i}(15:20))
 
                     ac = ac + 1;
-                    jid_autumn_effect{ac} = double(mat_effect);
-                    jid_autumn_pos{ac} = double(mat_pos_effect);
-                    jid_autumn_neg{ac} = double(mat_neg_effect);
-                    jid_autumn_onset{ac} = double(mat_effect_onset);
-                    jid_autumn_pos_onset{ac} = double(mat_pos_onset);
-                    jid_autumn_neg_onset{ac} = double(mat_neg_onset);
+                    jid_autumn_effect{ac} = mat_effect;
+                    jid_autumn_pos{ac} = mat_pos_effect;
+                    jid_autumn_neg{ac} = mat_neg_effect;
+                    jid_autumn_onset{ac} = mat_effect_onset;
+                    jid_autumn_pos_onset{ac} = mat_pos_onset;
+                    jid_autumn_neg_onset{ac} = mat_neg_onset;
 
                     if sum(sum(double(mat_effect))) > 1
                     pooled_jids_autumn(ac, :, :, :) = mat_pw;
@@ -129,7 +143,7 @@ for i = 1:length(SeriesOutput)
              end
 
         else
-            problem_dat = [problem_dat {i,j}];
+            rep_dat = [rep_dat {i,j}];
         end
         
 
@@ -138,10 +152,10 @@ for i = 1:length(SeriesOutput)
 end
     
 % Store files
-save('./JID_Pooled_Pointwise.mat','pooled_jids_autumn','pooled_jids_spring')
+save('./JID_Pooled_Pointwise.mat','pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn')
 save('./JID_Pooled_Effect.mat','jid_autumn_effect','jid_autumn_pos', ...
     'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...
     'jid_autumn_neg_onset','jid_spring_effect','jid_spring_pos', ...
     'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
-
+save('./Error_Rep_JID_IDX','rep_dat')
 end
