@@ -73,8 +73,6 @@ padjust = fdr_BH([p_spring p_autumn],0.05);
 p_fdr_spring = padjust(1:length(p_spring));
 p_fdr_autumn = padjust(length(p_spring)+1:end);
 
-cd('C:\Users\matij\Desktop\DST PROJECT')
-
 path = './pooledSleepDat/';
 mkdir(path);
 
