@@ -1,4 +1,4 @@
-function NMF_generate_best_decomp(IDX,season)
+function NMF_generate_best_decomp(IDX,season,spamspath)
 % Generate the best set of meta-behaviours/meta-rhytms for each DST event.
 % Given the best rank coming from the cross-validation, we do the following
 % to find the more stable decomposition:
@@ -41,8 +41,8 @@ elseif strcmp('autumn',season)
 end
 
 % SPAMS installation paths
-addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6');
-addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6\build\');
+addpath(spamspath);
+addpath([spamspath, '/build']);
 
 %%
 
@@ -141,4 +141,5 @@ H = mexLasso(X,D,param);
 path = [['./staNMFDicts' season '/DST'],num2str(IDX),'/best/best_WH.mat'];
 W = D;
 save(path, 'W', 'H')
+
 end

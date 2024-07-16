@@ -1,4 +1,4 @@
-function NMF_CV(IDX,minR,maxR,season)
+function NMF_CV(IDX,minR,maxR,season,spamspath,nmfpath)
 % DST event-level cross-validation for finding the best rank for NNMF.
 % Creates new folder structure in current directory with results of
 % cross-validation for each rank.
@@ -85,8 +85,8 @@ function NMF_CV(IDX,minR,maxR,season)
 %     NMF_generate_best_decomp(i,'autumn')
 % end
 % 
-% %
 
+cd(nmfpath) % Set nmf path continaing pooled JID data as current directory
 
 if strcmp('spring',season)
     load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');
@@ -100,8 +100,8 @@ end
 fprintf("Received %d\n", IDX)
 
 % SPAMS installation paths
-addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6');
-addpath('C:\Users\matij\Desktop\DST PROJECT\Analysis Stuff\Packages\spams-matlab-v2.6\build\');
+addpath(spamspath);
+addpath([spamspath, '/build']);
 
 %% intiialization
 n_scales = size(pooled_jids, 2);

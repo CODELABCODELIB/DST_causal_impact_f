@@ -1,4 +1,4 @@
-function get_jid_causal_results(sourcefolder,plots)
+function get_jid_causal_results(sourcefolder,jidplots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
@@ -103,7 +103,7 @@ save('./JID_causal_shaped.mat','SummaryStatsAverage','SummaryStatsCumulative','S
 %% OPTIONAL PLOTS %%
 
 
-if plots == true
+if jidplots == true
 
     for i = 1:length(jidfiles)
 

@@ -1,4 +1,4 @@
-function pool_jid_pw(fdr,neighbour,ncon)
+function pool_jid_pw(fdr,neighbour,ncon,nmfpath)
 % Takes structs containing the point-wise impact results of causal impact analysis
 % as well as the number of contols used for each DST event and pools the point-wise impact
 % results. Additionally thresholds the data based on significance with optional FDR correction 
@@ -152,10 +152,13 @@ for i = 1:length(SeriesOutput)
 end
     
 % Store files
-save('./JID_Pooled_Pointwise.mat','pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn')
+save([nmfpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn')
+
 save('./JID_Pooled_Effect.mat','jid_autumn_effect','jid_autumn_pos', ...
     'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...
     'jid_autumn_neg_onset','jid_spring_effect','jid_spring_pos', ...
     'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
+
 save('./Error_Rep_JID_IDX','rep_dat')
+
 end

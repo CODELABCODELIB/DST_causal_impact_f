@@ -23,6 +23,7 @@ onset_autumn = []; offset_autumn = []; pos_autumn = []; neg_autumn = [];
 onset_spring = []; offset_spring = []; pos_spring = []; neg_spring = [];
 pw_autumn = []; pw_spring =[];
 p_spring = []; p_autumn = []; ncon_autumn = []; ncon_spring = [];
+original_idx_spring = []; original_idx_autumn = [];
 
 for i = 1:length(sleepparams)
 
@@ -45,6 +46,7 @@ for i = 1:length(sleepparams)
                 pos_autumn = [pos_autumn tmp_dst.PositiveChange];
                 neg_autumn = [neg_autumn tmp_dst.NegativeChange];
                 pw_autumn = [pw_autumn tmp_pw.SeriesOutput{j}(:,9)];
+                original_idx_autumn = [original_idx_autumn i];
 
             else
 
@@ -55,6 +57,7 @@ for i = 1:length(sleepparams)
                 pos_spring= [pos_spring tmp_dst.PositiveChange];
                 neg_spring = [neg_spring tmp_dst.NegativeChange];
                 pw_spring = [pw_spring tmp_pw.SeriesOutput{j}(:,9)];
+                original_idx_spring = [original_idx_spring i];
 
             end
 
@@ -79,6 +82,6 @@ save([path,'pooled_sleep_parameters.mat'], 'onset_autumn', 'offset_autumn', ...
     'pos_autumn', 'neg_autumn', 'onset_spring', 'offset_spring', 'pos_spring', 'neg_spring');
 
 save([path,'pooled_sleep_pointwise.mat'], 'pw_autumn', 'pw_spring', ...
-    'p_spring', 'p_autumn', 'p_fdr_spring', 'p_fdr_autumn', 'ncon_autumn', 'ncon_spring');
+    'p_spring', 'p_autumn', 'p_fdr_spring', 'p_fdr_autumn', 'ncon_autumn', 'ncon_spring','original_idx_spring','original_idx_autumn');
 
 end

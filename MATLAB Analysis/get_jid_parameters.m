@@ -1,4 +1,4 @@
-function get_jid_parameters(onsett,jidplots)
+function get_jid_parameters(onsett,jidparamplots)
 % Takes a cell array contining structs with outputs of causal impact analysis
 % and uses point-wise effect in the time series outputs to obtain
 % parameters measuring the onset, offset and effect of DST on JID data. 
@@ -87,7 +87,7 @@ for i = 1:length(SeriesOutput)
     NegativeChange{i} = nedst;
 
     %% Optional Plots %% 
-    if jidplots == true && ~isempty(ofdst{1})
+    if jidparamplots == true && ~isempty(ofdst{1})
         
 
         % Take all parameters
