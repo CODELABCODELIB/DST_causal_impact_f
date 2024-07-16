@@ -1,4 +1,4 @@
-function [] = pool_sleep_param(sleepparams,sleepcausal)
+function [] = pool_sleep_param(sleepparams,sleepcausal,sleepout)
 % Takes structs containing the reuslts of causal impact analysis as well
 % the parameters extarcted from the point-wise impact and pools all of the 
 % results into spring and autumn datasets. Additionally calculates the 
@@ -73,7 +73,7 @@ padjust = fdr_BH([p_spring p_autumn],0.05);
 p_fdr_spring = padjust(1:length(p_spring));
 p_fdr_autumn = padjust(length(p_spring)+1:end);
 
-path = './pooledSleepDat/';
+path = [sleepout,'/Sleep_Pooled/'];
 mkdir(path);
 
 save([path,'pooled_sleep_parameters.mat'], 'onset_autumn', 'offset_autumn', ...
