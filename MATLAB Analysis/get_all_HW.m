@@ -18,24 +18,24 @@ function get_all_HW(n_autumn,n_spring)
 % Matija Čuljak, 2024
 
 % Loop through files
-ndst = 1;
-all_H = cell(ndst);
-all_W = cell(ndst);
+
 seasons = {'autumn','spring'};
 
 for i = 1:length(seasons)
 
     ssn = seasons{i};
-    
+    % Get number of DST events in season
     if i == 1 ; ndst = n_autumn; else ; ndst = n_spring; end
-        
+     
+    all_H = cell(ndst);
+    all_W = cell(ndst);
     
     for j = 1:ndst
 
     % Load the decompositions
     load([['./staNMFDicts' ssn '/DST'], num2str(j), '/best/best_WH.mat'])
 
-    % Load the the nan idx
+    % Load the nan idx
     load([['./staNMFDicts' ssn '/DST'], num2str(j), '/nan_idx.mat'])
 
     % Return NaNs Back in to meta JIDs
