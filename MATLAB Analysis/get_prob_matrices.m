@@ -1,9 +1,9 @@
 function get_prob_matrices(min_n,probplots)
-% Goes through the binary matrices contining significant pixels for general effect
-% positive effect and negative effect of DST and the corresponding first onset of DST
+% Goes through the binary matrices contining significant pixels for general
+% effect, positive effect, and negative effect of DST and the corresponding first onset of DST
 % effect matrices and creates probability matrices indicating how likely
 % signficant DST impact is for each pixel. Additionally creates corresponding mean
-% matrices using the first onset (in days) parameters. 
+% matrices using the first onset (in days) parameter. 
 %
 % Usage:
 %
@@ -11,8 +11,8 @@ function get_prob_matrices(min_n,probplots)
 %
 % Input:
 %
-% min_n = the minimum number of observations required per pixel in order to
-%   be included in probability matrices
+% min_n = the minimum number of observations required per pixel in order for
+%   the probability value to be included in probability matrices
 %
 % probplots = optional plotting of probability and mean onset plots for
 %   spring and autumn DST events

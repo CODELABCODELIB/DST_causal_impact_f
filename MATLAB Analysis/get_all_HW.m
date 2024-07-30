@@ -7,13 +7,14 @@ function get_all_HW(n_autumn,n_spring)
 %
 % Usage:
 %
-% get_all_HW(ndst_autumn,ndst_spring)
+% get_all_HW(n_autumn,n_spring)
 %
 % Input:
 %
-% ndst_autumn = number of autumn DST events that were run through NNMF
+% n_autumn = number of autumn DST events that were run through NNMF
 %
-% ndst_spring = same as above, but for spring DST events
+% n_spring = same as above, but for spring DST events
+%
 %
 % Matija Čuljak, 2024
 
