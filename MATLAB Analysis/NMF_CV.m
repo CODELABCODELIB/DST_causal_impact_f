@@ -116,7 +116,7 @@ test_err = zeros(length(numPatterns), numRep);
 
 split = 0.9;
 
-% Reshape 15x50x50 matrix to 15x2500
+% Reshape 16x50x50 matrix to 16x2500
 masked_a = reshape(squeeze(pooled_jids(IDX, :, :, :)), n_scales, 2500);
 
 % Take out NaNs and save their idx
