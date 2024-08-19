@@ -1,0 +1,131 @@
+function generate_jid_videos(jidpath,outpath)
+% Takes a sourcefolder containing .mat files with pooled point-wise
+% DST impact JID data and corresponding pixel significance masks and outputs 
+% video files in given destination folder showing the pointwise JID plots
+% for each post-DST daily sample. 
+%
+% Usage:
+%
+% generate_jid_videos(jidpath,outpath)
+%
+% Input:
+% 
+% jidpath = a folder path (string) where .mat files with pooled
+%   JID data are stored
+%
+% outpath = a folder path (string) where video files will be
+%   exported
+%
+% Output:
+%
+% Creates a "Videos" folder in the choesen output directory containing 
+% sub-folders for videos of spring and autumn DST transition data.
+%
+% Matija Čuljak, 2024
+
+load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jids_autumn');
+load([jidpath,'/JID_Pooled_Effect.mat'],'jid_spring_effect','jid_autumn_effect');
+
+% Create output folders
+outpath = [outpath '/Videos'];
+mkdir(outpath);
+mkdir([outpath, '/Spring'])
+mkdir([outpath, '/Autumn'])
+
+tiledlayout(1,2)
+nexttile(1)
+
+% Plot first DST event to set up figure properties
+Y = jid_spring_effect{1};
+hplot = heatmap(Y,'Colormap',gray);
+hplot.GridVisible = "off";
+
+% Change ticks
+XLabels = 1:50;
+
+% Convert each number in the array into a string
+CustomXLabels = string(XLabels);
+
+% Replace all but the fifth elements by spaces
+CustomXLabels(10) = '0.1';
+CustomXLabels(20) = '1';
+CustomXLabels(30) = '4';
+CustomXLabels(40) = '20';
+CustomXLabels(50) = ' ';
+CustomXLabels(mod(XLabels,10) ~= 0) = " ";
+hplot.XDisplayLabels = CustomXLabels;
+hplot.YDisplayLabels = CustomXLabels;
+hplot.YDisplayData=flip(hplot.YDisplayData);
+
+% Change axis labels
+hplot.XLabel = 'ITI(k)[s]';
+hplot.YLabel = 'ITI(k+1)[s]';
+hplot.FontSize = 16;
+
+% Iterature through all DST events and generate video
+
+for s = 1:2
+    
+    % Loop through spring and autumn datasets
+    if s == 1 
+        ssn = pooled_jids_spring; 
+        mask = jid_spring_effect; 
+        season = 'Spring';
+    else
+        ssn = pooled_jids_autumn;
+        mask = jid_autumn_effect;
+        season = 'Autumn';
+    end
+    
+    % Iterate through all DST events
+    for i = 1:size(pooled_jids_spring,1)
+
+        dst = squeeze(ssn(i,:,:,:));
+
+        % Initialize video writer
+        writerObj = VideoWriter([outpath,'/',season,'/pointwise_',season,'_par_',num2str(i),'.avi']);
+        writerObj.FrameRate = 1;
+        open(writerObj);
+
+        % Get global minumum and maximum for heatmap color limits
+        cmax = max(dst,[],"all",'omitmissing');
+        cmin = min(dst,[],"all",'omitmissing');
+        
+        % Iterate through all post-DST daily samples and generate frames
+        for j = 1:size(dst,1)
+
+            nexttile(1)
+           
+            Y = squeeze(dst(j,:,:));
+
+            % Take inital plot and set new input data and limits
+            set(hplot,'ColorData',Y);
+            set(hplot,'ColorLimits',[cmin cmax])
+            sgtitle(['day ', num2str(j)])
+
+            nexttile(2)
+
+            % Now do the same for the significance mask
+            splot = heatmap(mask{i});
+            test = get(hplot);
+            fields = {'ColorData','SourceTable','XVariable','YVariable','ColorVariable','ColorDisplayData','Parent','Layout'};
+            test = rmfield(test,fields);
+            set(splot,test);
+            set(splot,'ColorLimits',[0 1])
+            
+            set(gcf, 'Position',  [100, 100, 500*2, 400])
+
+            % Save current plot as frame
+            F(j) = getframe(gcf);
+            drawnow
+
+        end
+        
+        % Write stored frames to video
+        writeVideo(writerObj,F)
+        close(writerObj);
+
+    end
+
+
+end

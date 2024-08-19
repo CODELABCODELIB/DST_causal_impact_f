@@ -22,13 +22,11 @@ function run_PCA(vt,jidpath,season)
 %
 % Matija Čuljak, 2024
 
-cd(jidpath) % Set path continaing pooled JID data as current directory
-
 if strcmp('spring',season)
-    load('./JID_Pooled_Pointwise.mat','pooled_jids_spring');
+    load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring');
     pooled_jids = pooled_jids_spring;
 elseif strcmp('autumn',season)
-    load('./JID_Pooled_Pointwise.mat','pooled_jids_autumn');
+    load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn');
     pooled_jids = pooled_jids_autumn;
 end
 
@@ -62,6 +60,6 @@ for i = 1:IDX
 
 end
 
-save([jidpath,'/PCA_JID_Results.mat'],'X_dim')
+save([jidpath,'/PCA_JID_Results_',season,'.mat'],'X_dim')
 
 end
