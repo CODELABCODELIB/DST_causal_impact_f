@@ -1,8 +1,9 @@
-function generate_jid_videos(jidpath,outpath)
+function generate_jid_videos(jidpath,outpath,mplot)
 % Takes a sourcefolder containing .mat files with pooled point-wise
 % DST impact JID data and corresponding pixel significance masks and outputs 
 % video files in given destination folder showing the pointwise JID plots
-% for each post-DST daily sample. 
+% for each post-DST daily sample. Also optionally plots only the median
+% point-wise impact across all DST events for all post-dst daily samples.
 %
 % Usage:
 %
@@ -32,7 +33,8 @@ mkdir(outpath);
 mkdir([outpath, '/Spring'])
 mkdir([outpath, '/Autumn'])
 
-tiledlayout(1,2)
+if mplot == true; n_tiles = 1; else; n_tiles = 2; end
+tiledlayout(1,n_tiles)
 nexttile(1)
 
 % Plot first DST event to set up figure properties
@@ -76,14 +78,25 @@ for s = 1:2
         mask = jid_autumn_effect;
         season = 'Autumn';
     end
+
+    
+    % If median plot true, get global median from all DST events in season
+    if mplot == true
+        dst = squeeze(median(ssn,1,"omitnan"));
+        n = 1;
+    else
+        n = size(pooled_jids_spring,1);
+    end
+
     
     % Iterate through all DST events
-    for i = 1:size(pooled_jids_spring,1)
-
-        dst = squeeze(ssn(i,:,:,:));
+    for i = 1:n
+        
+        if mplot == false; dst = squeeze(ssn(i,:,:,:)); end
 
         % Initialize video writer
-        writerObj = VideoWriter([outpath,'/',season,'/pointwise_',season,'_par_',num2str(i),'.avi']);
+        if mplot == true; vtitle = '_median_'; else; vtitle = ['_par_',num2str(i)]; end
+        writerObj = VideoWriter([outpath,'/',season,'/pointwise_',season,vtitle,'.avi']);
         writerObj.FrameRate = 1;
         open(writerObj);
 
@@ -102,7 +115,8 @@ for s = 1:2
             set(hplot,'ColorData',Y);
             set(hplot,'ColorLimits',[cmin cmax])
             sgtitle(['day ', num2str(j)])
-
+            
+            if mplot == false
             nexttile(2)
 
             % Now do the same for the significance mask
@@ -113,8 +127,12 @@ for s = 1:2
             set(splot,test);
             set(splot,'ColorLimits',[0 1])
             
-            set(gcf, 'Position',  [100, 100, 500*2, 400])
+            
 
+           
+            end
+            
+            set(gcf, 'Position',  [100, 100, 500*n_tiles, 400])
             % Save current plot as frame
             F(j) = getframe(gcf);
             drawnow
@@ -126,6 +144,9 @@ for s = 1:2
         close(writerObj);
 
     end
+
+    
+end
 
 
 end
