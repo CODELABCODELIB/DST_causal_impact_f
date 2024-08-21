@@ -129,6 +129,7 @@ for i = 1:length(SeriesOutput)
                         ac_pw = ac_pw + 1;
                         pooled_jids_autumn(ac_pw, :, :, :) = mat_pw;
                         original_idx_autumn{ac_pw} = [i j]; % store original sub idx
+                        ncon_autumn(ac_pw) = dst_con;
                     end
 
                     original_idx_effect_autumn{ac} = [i j];
@@ -147,6 +148,7 @@ for i = 1:length(SeriesOutput)
                         sc_pw = sc_pw + 1;
                         pooled_jids_spring(sc_pw, :, :, :) = mat_pw;
                         original_idx_spring{sc_pw} = [i j];
+                        ncon_spring(sc_pw) = dst_con;
                     end
 
                     original_idx_effect_spring{sc} = [i j];
@@ -165,7 +167,7 @@ for i = 1:length(SeriesOutput)
 end
 
 % Store files
-save([nmfpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn')
+save([nmfpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn','ncon_spring','ncon_autumn')
 
 save([nmfpath,'/JID_Pooled_Effect.mat'],'jid_autumn_effect','jid_autumn_pos', ...
     'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...

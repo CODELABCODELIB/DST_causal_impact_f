@@ -85,7 +85,7 @@ for s = 1:2
         dst = squeeze(median(ssn,1,"omitnan"));
         n = 1;
     else
-        n = size(pooled_jids_spring,1);
+        n = size(ssn,1);
     end
 
     
