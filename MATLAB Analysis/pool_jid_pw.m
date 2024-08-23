@@ -1,4 +1,4 @@
-function pool_jid_pw(fdr,neighbour,ncon,nmfpath)
+function pool_jid_pw(fdr,neighbour,ncon,nsource,nmfpath)
 % Takes structs containing the point-wise impact results of causal impact analysis
 % as well as the number of contols used for each DST event and pools the point-wise impact
 % results. Additionally thresholds the data based on significance with optional FDR correction 
@@ -23,6 +23,10 @@ function pool_jid_pw(fdr,neighbour,ncon,nmfpath)
 %   Note: setting neighbour value higher than 3 will exclude all corner pixels,
 %   and higher than 5 will exclude all other edge pixels.
 %
+% nsource = an integer value which determines how many non-zero values
+%   there has to be in the original input series for a pixel
+%   in order to include that pixel in the layer mask.
+%
 % ncon = an integer determening the minimum number of controls required
 %   for each DST event to be included in pooled output
 %
@@ -42,10 +46,7 @@ rep_dat = [];
 
 load('./JID_parameters.mat','Onset','NegativeChange','PositiveChange')
 
-% load as matfile
-m = matfile('./JID_causal_shaped.mat');
-
-load('./JID_causal_shaped.mat','SummaryStatsAverage','NControls','SeriesOutput','FileNames')
+load('./JID_causal_shaped.mat','SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
 
 % Iterate through all DST events
 for i = 1:length(SeriesOutput)
@@ -57,6 +58,7 @@ for i = 1:length(SeriesOutput)
         dst_neg = NegativeChange{i}{j};
         dst_on = Onset{i}{j};
         dst_con = NControls{i}(j);
+        dst_source = SeriesSource{i}{j}{1};
 
         if ~all(dst_sum(:)==dst_sum(end))
 
@@ -65,7 +67,7 @@ for i = 1:length(SeriesOutput)
 
                 pix_pw(k,:) = dst_ser{k}(16:end); % only keep data points after DST (idx 16 onward)
 
-                if ~isempty(dst_on)
+                if ~isempty(dst_on) & nnz(dst_source{k}) > nsource
                     pix_p(k,:) = dst_sum(k); % get p-value of pixel IF onset within threhsold days found
                 else
                     pix_p(k,:) = NaN;
