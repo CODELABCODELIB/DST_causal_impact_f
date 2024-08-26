@@ -44,9 +44,9 @@ ac_pw = 0;
 
 rep_dat = [];
 
-load('./JID_parameters.mat','Onset','NegativeChange','PositiveChange')
+load([nmfpath '/JID_parameters.mat'],'Onset','NegativeChange','PositiveChange')
 
-load('./JID_causal_shaped.mat','SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
+load([nmfpath '/JID_causal_shaped.mat'],'SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
 
 % Iterate through all DST events
 for i = 1:length(SeriesOutput)
@@ -146,7 +146,7 @@ for i = 1:length(SeriesOutput)
                     jid_spring_pos_onset{sc} = mat_pos_onset;
                     jid_spring_neg_onset{sc} = mat_neg_onset;
 
-                    if sum(mat_effect,'all','omitnan') >= 1
+                    if sum(mat_effect,'all','omitnan')
                         sc_pw = sc_pw + 1;
                         pooled_jids_spring(sc_pw, :, :, :) = mat_pw;
                         original_idx_spring{sc_pw} = [i j];
