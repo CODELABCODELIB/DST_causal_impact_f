@@ -1,4 +1,4 @@
-function get_prob_matrices(min_n,probplots)
+function get_prob_matrices(min_n,probplots,sourcefolder)
 % Goes through the binary matrices contining significant pixels for general
 % effect, positive effect, and negative effect of DST and the corresponding first onset of DST
 % effect matrices and creates probability matrices indicating how likely
@@ -20,7 +20,7 @@ function get_prob_matrices(min_n,probplots)
 %
 % Matija Čuljak, 2024
 
-mats = load('./JID_Pooled_Effect.mat');
+mats = load([sourcefolder '/JID_Pooled_Effect.mat']);
 f_names = fieldnames(mats);
 binary_idx = [1 2 3 7 8 9]; % field name indices of binary matrices 
 onset_idx = [4 5 6 10 11 12]; % field name indices of first onset matrices
