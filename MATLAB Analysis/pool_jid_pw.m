@@ -127,7 +127,7 @@ for i = 1:length(SeriesOutput)
 
                     % If more than one pixel passed filtering, store pw
                     % for all pixels
-                    if sum(mat_effect,'all','omitmissing') > 1
+                    if sum(mat_effect,'all','omitnan') >= 1
                         ac_pw = ac_pw + 1;
                         pooled_jids_autumn(ac_pw, :, :, :) = mat_pw;
                         original_idx_autumn{ac_pw} = [i j]; % store original sub idx
@@ -146,7 +146,7 @@ for i = 1:length(SeriesOutput)
                     jid_spring_pos_onset{sc} = mat_pos_onset;
                     jid_spring_neg_onset{sc} = mat_neg_onset;
 
-                    if sum(mat_effect,'all','omitmissing') > 1
+                    if sum(mat_effect,'all','omitnan') >= 1
                         sc_pw = sc_pw + 1;
                         pooled_jids_spring(sc_pw, :, :, :) = mat_pw;
                         original_idx_spring{sc_pw} = [i j];

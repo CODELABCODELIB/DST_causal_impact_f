@@ -17,6 +17,11 @@ function generate_jid_videos(jidpath,outpath,mplot)
 % outpath = a folder path (string) where video files will be
 %   exported
 %
+% mplot = logical which determines whether to generate videos of central tendency
+%   for spring and autumn (true) or individual videos for each DST event
+%   (false)
+%   
+%
 % Output:
 %
 % Creates a "Videos" folder in the choesen output directory containing 
@@ -127,9 +132,6 @@ for s = 1:2
             set(splot,test);
             set(splot,'ColorLimits',[0 1])
             
-            
-
-           
             end
             
             set(gcf, 'Position',  [100, 100, 500*n_tiles, 400])
@@ -145,8 +147,6 @@ for s = 1:2
 
     end
 
-    
 end
-
 
 end
