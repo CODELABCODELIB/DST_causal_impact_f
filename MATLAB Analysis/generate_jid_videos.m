@@ -29,7 +29,7 @@ function generate_jid_videos(jidpath,outpath,mplot)
 %
 % Matija Čuljak, 2024
 
-load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jids_autumn');
+load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jids_autumn','filter_idx_spring','filter_idx_autumn');
 load([jidpath,'/JID_Pooled_Effect.mat'],'jid_spring_effect','jid_autumn_effect');
 
 % Create output folders
@@ -76,14 +76,17 @@ for s = 1:2
     % Loop through spring and autumn datasets
     if s == 1 
         ssn = pooled_jids_spring; 
-        mask = jid_spring_effect; 
+        mask = jid_spring_effect;
+        mask(filter_idx_spring) = []; % Remove events that were filtered for pw
         season = 'Spring';
     else
         ssn = pooled_jids_autumn;
-        mask = jid_autumn_effect;
+        mask = jid_spring_effect;
+        mask(filter_idx_autumn) = [];
         season = 'Autumn';
     end
-
+    
+    
     
     % If median plot true, get global median from all DST events in season
     if mplot == true

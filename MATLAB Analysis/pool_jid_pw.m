@@ -1,4 +1,4 @@
-function pool_jid_pw(fdr,neighbour,ncon,nsource,nmfpath)
+function pool_jid_pw(fdr,neighbour,ncon,nsource,sourcefolder)
 % Takes structs containing the point-wise impact results of causal impact analysis
 % as well as the number of contols used for each DST event and pools the point-wise impact
 % results. Additionally thresholds the data based on significance with optional FDR correction 
@@ -25,10 +25,13 @@ function pool_jid_pw(fdr,neighbour,ncon,nsource,nmfpath)
 %
 % nsource = an integer value which determines how many non-zero values
 %   there has to be in the original input series for a pixel
-%   in order to include that pixel in the layer mask.
+%   in order to include that pixel in the significance mask.
 %
 % ncon = an integer determening the minimum number of controls required
 %   for each DST event to be included in pooled output
+%
+% sourcefolder = path of folder where the compiled causal impact
+%   JID results are stored.
 %
 % Dependencies:
 % - Requires the Multiple Testing Toolbox for FDR correction
@@ -41,12 +44,14 @@ sc = 0;
 ac = 0;
 sc_pw = 0;
 ac_pw = 0;
+filter_idx_autumn = [];
+filter_idx_spring = [];
 
 rep_dat = [];
 
-load([nmfpath '/JID_parameters.mat'],'Onset','NegativeChange','PositiveChange')
+load([sourcefolder '/JID_parameters.mat'],'Onset','NegativeChange','PositiveChange')
 
-load([nmfpath '/JID_causal_shaped.mat'],'SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
+load([sourcefolder '/JID_causal_shaped.mat'],'SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
 
 % Iterate through all DST events
 for i = 1:length(SeriesOutput)
@@ -132,6 +137,9 @@ for i = 1:length(SeriesOutput)
                         pooled_jids_autumn(ac_pw, :, :, :) = mat_pw;
                         original_idx_autumn{ac_pw} = [i j]; % store original sub idx
                         ncon_autumn(ac_pw) = dst_con;
+                        
+                    else
+                        filter_idx_autumn = [filter_idx_autumn ac];
                     end
 
                     original_idx_effect_autumn{ac} = [i j];
@@ -151,6 +159,8 @@ for i = 1:length(SeriesOutput)
                         pooled_jids_spring(sc_pw, :, :, :) = mat_pw;
                         original_idx_spring{sc_pw} = [i j];
                         ncon_spring(sc_pw) = dst_con;
+                    else
+                        filter_idx_spring = [filter_idx_spring sc];
                     end
 
                     original_idx_effect_spring{sc} = [i j];
@@ -169,13 +179,13 @@ for i = 1:length(SeriesOutput)
 end
 
 % Store files
-save([nmfpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn','ncon_spring','ncon_autumn')
+save([sourcefolder,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn','filter_idx_spring','filter_idx_autumn','ncon_spring','ncon_autumn')
 
-save([nmfpath,'/JID_Pooled_Effect.mat'],'jid_autumn_effect','jid_autumn_pos', ...
+save([sourcefolder,'/JID_Pooled_Effect.mat'],'jid_autumn_effect','jid_autumn_pos', ...
     'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...
     'jid_autumn_neg_onset','jid_spring_effect','jid_spring_pos', ...
     'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
 
-save([nmfpath,'/Error_Rep_JID_IDX.mat'],'rep_dat')
+save([sourcefolder,'/Error_Rep_JID_IDX.mat'],'rep_dat')
 
 end
