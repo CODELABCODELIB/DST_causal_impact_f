@@ -81,7 +81,7 @@ for s = 1:2
         season = 'Spring';
     else
         ssn = pooled_jids_autumn;
-        mask = jid_spring_effect;
+        mask = jid_autumn_effect;
         mask(filter_idx_autumn) = [];
         season = 'Autumn';
     end
