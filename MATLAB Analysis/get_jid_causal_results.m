@@ -99,6 +99,7 @@ for i = 1:length(jidfiles) % loop through all found files
 end
 
 % Save files
+mkdir(outfolder);
 save([outfolder,'/JID_causal_shaped.mat'],'SummaryStatsAverage','SummaryStatsCumulative','SeriesOutput','SeriesSource','NControls','FileNames','-v7.3');
 
 

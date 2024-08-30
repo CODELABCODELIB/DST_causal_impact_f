@@ -39,6 +39,7 @@ function pool_jid_pw(fdr,neighbour,ncon,nsource,sourcefolder)
 %
 % Matija Čuljak, 2024
 
+% Initialization
 pix_pw = zeros(2500,16);
 sc = 0;
 ac = 0;
@@ -46,15 +47,21 @@ sc_pw = 0;
 ac_pw = 0;
 filter_idx_autumn = [];
 filter_idx_spring = [];
-
 rep_dat = [];
 
+% Load JID data and extracted parameters
 load([sourcefolder '/JID_parameters.mat'],'Onset','NegativeChange','PositiveChange')
-
 load([sourcefolder '/JID_causal_shaped.mat'],'SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
 
 % Iterate through all DST events
 for i = 1:length(SeriesOutput)
+    
+    % DST events tallying
+    n_sig_spring = 0;
+    n_sig_autumn = 0;
+    n_autumn = 0;
+    n_spring = 0;
+
     for j = 1:length(SeriesOutput{i})
 
         dst_ser = SeriesOutput{i}{j}{1};
@@ -94,7 +101,7 @@ for i = 1:length(SeriesOutput)
             % Get logi matrix with only pixels that pass all filtering criteria
             mat_thresh = ~(mat_p < 0.05 & n_neighbour >= neighbour) | isnan(mat_p);
 
-            % Obtain matrices for figure 2
+            % Get significance masks for probability matrices
             mat_effect = double(~mat_thresh);
             mat_effect(isnan(mat_p)) = NaN;
             % Pos. effect
@@ -133,14 +140,20 @@ for i = 1:length(SeriesOutput)
                     % If more than one pixel passed filtering, store pw
                     % for all pixels
                     if sum(mat_effect,'all','omitnan') >= 1
+                        
                         ac_pw = ac_pw + 1;
                         pooled_jids_autumn(ac_pw, :, :, :) = mat_pw;
-                        original_idx_autumn{ac_pw} = [i j]; % store original sub idx
+                        original_idx_autumn(ac_pw,:) = [i j]; % store original sub idx
                         ncon_autumn(ac_pw) = dst_con;
-                        
+
+                        % Tally number of sig. events per individual
+                        n_sig_autumn = n_sig_autumn + 1;
+
                     else
                         filter_idx_autumn = [filter_idx_autumn ac];
                     end
+
+                    n_autumn = n_autumn + 1;
 
                     original_idx_effect_autumn{ac} = [i j];
 
@@ -157,11 +170,16 @@ for i = 1:length(SeriesOutput)
                     if sum(mat_effect,'all','omitnan')
                         sc_pw = sc_pw + 1;
                         pooled_jids_spring(sc_pw, :, :, :) = mat_pw;
-                        original_idx_spring{sc_pw} = [i j];
+                        original_idx_spring(sc_pw,:) = [i j];
                         ncon_spring(sc_pw) = dst_con;
+
+                        n_sig_spring = n_sig_spring + 1;
+
                     else
                         filter_idx_spring = [filter_idx_spring sc];
                     end
+
+                    n_spring = n_spring + 1;
 
                     original_idx_effect_spring{sc} = [i j];
 
@@ -173,10 +191,14 @@ for i = 1:length(SeriesOutput)
             rep_dat = [rep_dat {i,j}];
         end
 
-
     end
 
+    % Store number of significant spring and autumn events per individual
+    dst_sens_count(i,:) = [n_sig_spring n_spring n_sig_autumn n_autumn];
+
 end
+
+
 
 % Store files
 save([sourcefolder,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn','filter_idx_spring','filter_idx_autumn','ncon_spring','ncon_autumn')
@@ -187,5 +209,7 @@ save([sourcefolder,'/JID_Pooled_Effect.mat'],'jid_autumn_effect','jid_autumn_pos
     'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
 
 save([sourcefolder,'/Error_Rep_JID_IDX.mat'],'rep_dat')
+
+save([sourcefolder,'/DST_Sensitivity.mat'],'dst_sens_count')
 
 end
