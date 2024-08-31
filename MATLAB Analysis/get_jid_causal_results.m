@@ -1,4 +1,4 @@
-function get_jid_causal_results(sourcefolder,jidplots)
+function get_jid_causal_results(sourcefolder,outfolder,jidplots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
@@ -58,6 +58,7 @@ for i = 1:length(jidfiles) % loop through all found files
     avgsums = [];
     cumsums = [];
     dstsers = [];
+    dst_source = [];
 
     % Loop through each identified DST and reshape the causal results
     for j = 1:length(series)
@@ -83,6 +84,7 @@ for i = 1:length(jidfiles) % loop through all found files
         dstser = mat2cell(dstser,size(dstser,1),repelem(1,14));
         dstser = cellfun(@(x) reshape(x,50,50),dstser,'un',0);
         dstsers{j} = dstser(:,9:11); % Keep the point-wise impact and CIs only
+        dst_source{j} = dstser(:,1);
 
     end
 
@@ -92,11 +94,13 @@ for i = 1:length(jidfiles) % loop through all found files
     SeriesOutput{i} = dstsers; 
     NControls{i} = jidres.NControls;
     FileNames{i} = jidfiles{i};
+    SeriesSource{i} =  dst_source;
 
 end
 
 % Save files
-save('./JID_causal_shaped.mat','SummaryStatsAverage','SummaryStatsCumulative','SeriesOutput','NControls','FileNames','-v7.3');
+mkdir(outfolder);
+save([outfolder,'/JID_causal_shaped.mat'],'SummaryStatsAverage','SummaryStatsCumulative','SeriesOutput','SeriesSource','NControls','FileNames','-v7.3');
 
 
 

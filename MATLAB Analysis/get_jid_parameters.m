@@ -1,4 +1,4 @@
-function get_jid_parameters(onsett,jidparamplots)
+function get_jid_parameters(onsett,jidparamplots,sourcefolder,outfolder)
 % Takes a cell array contining structs with outputs of causal impact analysis
 % and uses point-wise effect in the time series outputs to obtain
 % parameters measuring the onset, offset and effect of DST on JID data. 
@@ -35,7 +35,7 @@ function get_jid_parameters(onsett,jidparamplots)
 % Matija Čuljak, 2024
 
 % Load reshaped causal results
-load('./JID_causal_shaped.mat','SeriesOutput','FileNames')
+load([sourcefolder '/JID_causal_shaped.mat'],'SeriesOutput','FileNames')
 
 % Loop through all parctipants
 for i = 1:length(SeriesOutput)
@@ -140,6 +140,6 @@ for i = 1:length(SeriesOutput)
 end
 
 % Save results of parametrization
-save('./JID_parameters.mat','Onset','Offset','PositiveChange','NegativeChange');
+save([outfolder '/JID_parameters.mat'],'Onset','Offset','PositiveChange','NegativeChange');
 
 end
