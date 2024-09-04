@@ -1,4 +1,4 @@
-function pool_jid_pw(fdr,neighbour,ncon,nsource,sourcefolder)
+function pool_jid_pw(sourcefolder,fdr,neighbour,nsource,ncon)
 % Takes structs containing the point-wise impact results of causal impact analysis
 % as well as the number of contols used for each DST event and pools the point-wise impact
 % results. Additionally thresholds the data based on significance with optional FDR correction 
@@ -10,6 +10,9 @@ function pool_jid_pw(fdr,neighbour,ncon,nsource,sourcefolder)
 % pool_jid_pw(jidcausal,fdr,neighbour,ncon)
 %
 % Input:
+%
+% sourcefolder = path of folder where the compiled causal impact
+%   JID results are stored.
 %
 % fdr = a boolean which determines whether JID pixels will be thresholded
 %   using FDR-corrected p-values (true) or raw p-values (false)
@@ -29,9 +32,6 @@ function pool_jid_pw(fdr,neighbour,ncon,nsource,sourcefolder)
 %
 % ncon = an integer determening the minimum number of controls required
 %   for each DST event to be included in pooled output
-%
-% sourcefolder = path of folder where the compiled causal impact
-%   JID results are stored.
 %
 % Dependencies:
 % - Requires the Multiple Testing Toolbox for FDR correction

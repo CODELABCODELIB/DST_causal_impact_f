@@ -7,7 +7,7 @@ function generate_jid_videos(jidpath,outpath,mplot)
 %
 % Usage:
 %
-% generate_jid_videos(jidpath,outpath)
+% generate_jid_videos(jidpath,outpath,mplot)
 %
 % Input:
 % 

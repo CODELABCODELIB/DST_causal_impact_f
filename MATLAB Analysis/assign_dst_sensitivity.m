@@ -1,6 +1,7 @@
 function assign_dst_sensitivity(sourcefolder)
 % Takes a sourcefolder containing .mat files with pooled point-wise
-% DST impact JID data and .
+% DST impact JID data and uses the number of significant DST events per season for each
+% individual in order to sort individuals in to DST sensitivity groups.
 %
 % Usage:
 %
@@ -13,6 +14,21 @@ function assign_dst_sensitivity(sourcefolder)
 %
 % Output:
 %
+% Saves a file in the same directory as the sourcefolder containing a
+% DST sensitivity variable with each participant sorted in to the following
+% groups for each DST season:
+%
+% 0 = DST insensitive (no significant DST events)
+% 1 = at least 1 significant event for season, but not all
+% 2 = DST sensitieve (all DST events in season are significant)
+% NaN = Participant had no DST events for this season
+%
+% *The first column of the groupings is for spring DST events, and the second
+% if for autumn.
+%
+% The output file also contains a variable with the participant IDs 
+% corresponding to the group assignments.
+% 
 %
 % Matija Čuljak, 2024
 
