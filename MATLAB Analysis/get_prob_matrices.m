@@ -54,7 +54,7 @@ for i = 1:length(binary_idx)
 
 end
 
-save('./probability_matrices.mat',"prob_mats",'onset_mats');
+save([sourcefolder '/probability_matrices.mat'],"prob_mats",'onset_mats');
 
 if probplots
     %% Plots to check binary matrices results
