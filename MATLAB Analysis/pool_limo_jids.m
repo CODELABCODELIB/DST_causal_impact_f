@@ -22,8 +22,9 @@ load([sourcefolder '/JID_causal_shaped.mat'],'FileNames')
 
 
 % Get indices of 1st DST per individual for each season
-idx_spring = original_idx_spring(:,2) == 1;
-idx_autumn = original_idx_autumn(:,2) == 1;
+[~,idx_spring,~] = unique(original_idx_spring(:,1),'first');
+[~,idx_autumn,~] = unique(original_idx_autumn(:,1),'first');
+
 
 % Extract pooled JIDs and reshape for LIMO EEG input
 limo_jids_spring = pooled_jids_spring(idx_spring,:,:,:);
