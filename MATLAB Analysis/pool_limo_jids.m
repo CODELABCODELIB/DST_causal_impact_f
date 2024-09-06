@@ -33,7 +33,7 @@ limo_jids_autumn = pooled_jids_autumn(idx_autumn,:,:,:);
 limo_jids_autumn = permute(reshape(limo_jids_autumn,[],16,2500),[3,2,1]);
 
 % Also store original participant IDs
-limo_id_spring = extractBetween(FileNames(original_idx_autumn(idx_autumn,1)),22,61)';
+limo_id_spring = extractBetween(FileNames(original_idx_spring(idx_spring,1)),22,61)';
 limo_id_autumn = extractBetween(FileNames(original_idx_autumn(idx_autumn,1)),22,61)';
 
 % Save results matrices
