@@ -62,7 +62,7 @@ limo_id_autumn = extractBetween(FileNames(original_idx_autumn(idx_autumn,1)),22,
 % Store DST event datetimes
 
 % Match filenames to original input files
-input_files = extractBetween(input_files,1:31);
+input_files = extractBetween(input_files,1,31);
 
 for s = 1:2
 
