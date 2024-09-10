@@ -62,7 +62,7 @@ limo_id_autumn = extractBetween(FileNames(original_idx_autumn(idx_autumn,1)),22,
 % Store DST event datetimes
 
 % Match filenames to original input files
-input_files = extractBetween(input_files,1,31);
+input_files = extractBetween(input_files,1,40);
 
 for s = 1:2
 
@@ -72,27 +72,32 @@ for s = 1:2
         id = limo_id_autumn; o_idx = original_idx_autumn; n_idx = idx_autumn; mnth = 10;
     end
 
+    limo_dst = cell(length(id),1);
+
     for i = 1:length(id)
 
         % Get original file structure idx
         input_idx = strcmp(id(i),input_files);
 
-        % Get filtered controls
-        f_con = cell2mat(datainfo.Filtering_Info{input_idx}.HasDSTChunk{:});
+        % Get filtered DST events
+        f_chnk = cell2mat(datainfo.Filtering_Info{input_idx}.HasDSTChunk{:}); % no DST chunk
+        f_con = datainfo.Filtering_Info{input_idx}.FilteredControls{:};
+        f_con = 6 > cellfun(@numel,f_con); % no controls
+
         % Get DST datetime
         ddst = datainfo.DST_Info{input_idx,4};
 
         % Remove filtered DST events from dates
-        ddst = ddst(f_con);
+        ddst = ddst(f_con | f_chnk);
 
         % Seperate in to spring and autumn
         ddst_ssn = ddst(month(ddst) == mnth);
 
         % Store datetime of current dst event
-        ddst_ssn = ddst_ssn(ddst_ssn(o_idx(n_idx(i),2)));
+        ddst_ssn = ddst_ssn(o_idx(n_idx(i),2));
 
         % Store datetime of DST event
-        limo_dst(i) = ddst_ssn;
+        limo_dst{i} = ddst_ssn;
 
     end
 
