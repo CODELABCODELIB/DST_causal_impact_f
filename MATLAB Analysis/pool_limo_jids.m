@@ -39,7 +39,7 @@ load([sourcefolder,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jid
 load([sourcefolder '/JID_causal_shaped.mat'],'FileNames')
 
 % Load JID input dataset information
-load([causalfolder, 'Summary_Info_JID'],'datainfo')
+load([causalfolder, '/Summary_Info_JID'],'datainfo')
 
 input_files = datainfo.Filenames;
 
