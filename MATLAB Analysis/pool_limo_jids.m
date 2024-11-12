@@ -5,7 +5,7 @@ function pool_limo_jids(sourcefolder,causalfolder)
 %
 % Usage:
 %
-% pool_limo_jids(sourcefolder)
+% pool_limo_jids(sourcefolder,causalfolder)
 %
 % Input:
 % 
