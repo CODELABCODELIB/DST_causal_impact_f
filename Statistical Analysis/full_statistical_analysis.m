@@ -13,6 +13,7 @@ addpath(functionpath)
 jidout = '.../JID_Output';
 sleepout = '.../Sleep_Output';
 
+
 %% SET FUNCTION PARAMETERS %%
 
 % Set within how many days following DST there has to be an effect in order to count as significant
@@ -68,6 +69,10 @@ get_prob_matrices(jidout,min_n,jplots);
 
 % Reshape pooled JIDS for LIMO
 pool_limo_jids(jidout,prefolder);
+
+% Get additional parameters for LIMO JIDs
+pool_limo_parameters(jidout);
+
 
 %% OPTIONAL DATA VISUALIZATION %%
 

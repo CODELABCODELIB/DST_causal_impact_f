@@ -50,7 +50,7 @@ filter_idx_spring = [];
 rep_dat = [];
 
 % Load JID data and extracted parameters
-load([sourcefolder '/JID_parameters.mat'],'Onset','NegativeChange','PositiveChange')
+load([sourcefolder '/JID_parameters.mat'],'Onset','Offset','NegativeChange','PositiveChange')
 load([sourcefolder '/JID_causal_shaped.mat'],'SummaryStatsAverage','NControls','SeriesOutput','SeriesSource','FileNames')
 
 % Iterate through all DST events
@@ -69,6 +69,7 @@ for i = 1:length(SeriesOutput)
         dst_pos = PositiveChange{i}{j};
         dst_neg = NegativeChange{i}{j};
         dst_on = Onset{i}{j};
+        dst_off = Offset{i}{j};
         dst_con = NControls{i}(j);
         dst_source = SeriesSource{i}{j}{1};
 
@@ -114,6 +115,10 @@ for i = 1:length(SeriesOutput)
             mat_effect_onset = dst_on;
             mat_effect_onset(mat_thresh) = 0;
             mat_effect_onset(isnan(mat_p)) = NaN;
+            % Offset of significant effect
+            mat_effect_offset = dst_off;
+            mat_effect_offset(mat_thresh) = 0;
+            mat_effect_offset(isnan(mat_p)) = NaN;
             % Onset of positive effect
             mat_pos_onset = dst_on;
             mat_pos_onset(mat_thresh & dst_pos + dst_neg < 0) = 0;
@@ -134,6 +139,7 @@ for i = 1:length(SeriesOutput)
                     jid_autumn_pos{ac} = mat_pos_effect;
                     jid_autumn_neg{ac} = mat_neg_effect;
                     jid_autumn_onset{ac} = mat_effect_onset;
+                    jid_autumn_offset{ac} = mat_effect_offset;
                     jid_autumn_pos_onset{ac} = mat_pos_onset;
                     jid_autumn_neg_onset{ac} = mat_neg_onset;
 
@@ -164,6 +170,7 @@ for i = 1:length(SeriesOutput)
                     jid_spring_pos{sc} = mat_pos_effect;
                     jid_spring_neg{sc} = mat_neg_effect;
                     jid_spring_onset{sc} = mat_effect_onset;
+                    jid_spring_offset{ac} = mat_effect_offset;
                     jid_spring_pos_onset{sc} = mat_pos_onset;
                     jid_spring_neg_onset{sc} = mat_neg_onset;
 
@@ -204,9 +211,9 @@ end
 save([sourcefolder,'/JID_Pooled_Pointwise.mat'],'pooled_jids_autumn','pooled_jids_spring','original_idx_spring','original_idx_autumn','filter_idx_spring','filter_idx_autumn','ncon_spring','ncon_autumn')
 
 save([sourcefolder,'/JID_Pooled_Effect.mat'],'jid_autumn_effect','jid_autumn_pos', ...
-    'jid_autumn_neg','jid_autumn_onset','jid_autumn_pos_onset', ...
+    'jid_autumn_neg','jid_autumn_onset','jid_autumn_offset','jid_autumn_pos_onset', ...
     'jid_autumn_neg_onset','jid_spring_effect','jid_spring_pos', ...
-    'jid_spring_neg','jid_spring_onset','jid_spring_pos_onset','jid_spring_neg_onset')
+    'jid_spring_neg','jid_spring_onset','jid_spring_offset','jid_spring_pos_onset','jid_spring_neg_onset')
 
 save([sourcefolder,'/Error_Rep_JID_IDX.mat'],'rep_dat')
 
