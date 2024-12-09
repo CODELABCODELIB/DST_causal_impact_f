@@ -170,7 +170,7 @@ for i = 1:length(SeriesOutput)
                     jid_spring_pos{sc} = mat_pos_effect;
                     jid_spring_neg{sc} = mat_neg_effect;
                     jid_spring_onset{sc} = mat_effect_onset;
-                    jid_spring_offset{ac} = mat_effect_offset;
+                    jid_spring_offset{sc} = mat_effect_offset;
                     jid_spring_pos_onset{sc} = mat_pos_onset;
                     jid_spring_neg_onset{sc} = mat_neg_onset;
 
