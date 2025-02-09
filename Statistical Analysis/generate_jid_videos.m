@@ -1,4 +1,4 @@
-function generate_jid_videos(jidpath,outpath,mplot)
+function generate_jid_videos(jidpath,outpath,st,nd,mplot)
 % Takes a sourcefolder containing .mat files with pooled point-wise
 % DST impact JID data and corresponding pixel significance masks and outputs 
 % video files in given destination folder showing the pointwise JID plots
@@ -7,7 +7,7 @@ function generate_jid_videos(jidpath,outpath,mplot)
 %
 % Usage:
 %
-% generate_jid_videos(jidpath,outpath)
+% generate_jid_videos(jidpath,outpath,st,nd,mplot)
 %
 % Input:
 % 
@@ -16,6 +16,13 @@ function generate_jid_videos(jidpath,outpath,mplot)
 %
 % outpath = a folder path (string) where video files will be
 %   exported
+%
+% st = if plotting individual plots, this value will be used as the index
+%       of the DST event in each dataset to start plotting from. Setting
+%       as 1 or 0 will start from beginning of dataset.
+%
+% nd = same as a above, but determines the index of the last DST event to
+%       plot. Setting as 0 will end at the final dst event in each dataset.
 %
 % mplot = logical which determines whether to generate videos of central tendency
 %   for spring and autumn (true) or individual videos for each DST event
@@ -29,7 +36,7 @@ function generate_jid_videos(jidpath,outpath,mplot)
 %
 % Matija Čuljak, 2024
 
-load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jids_autumn','filter_idx_spring','filter_idx_autumn');
+load([jidpath,'/JID_Pooled_Pointwise.mat'],'pooled_jids_spring','pooled_jids_autumn','filter_idx_spring','filter_idx_autumn','original_idx_spring','original_idx_autumn');
 load([jidpath,'/JID_Pooled_Effect.mat'],'jid_spring_effect','jid_autumn_effect');
 
 % Create output folders
@@ -76,11 +83,13 @@ for s = 1:2
     % Loop through spring and autumn datasets
     if s == 1 
         ssn = pooled_jids_spring; 
+        org_id = original_idx_spring;
         mask = jid_spring_effect;
         mask(filter_idx_spring) = []; % Remove events that were filtered for pw
         season = 'Spring';
     else
         ssn = pooled_jids_autumn;
+        org_id = original_idx_autumn;
         mask = jid_autumn_effect;
         mask(filter_idx_autumn) = [];
         season = 'Autumn';
@@ -91,19 +100,20 @@ for s = 1:2
     % If median plot true, get global median from all DST events in season
     if mplot == true
         dst = squeeze(median(ssn,1,"omitnan"));
-        n = 1;
+        st = 1; nd = 1;
     else
-        n = size(ssn,1);
+        if st == 0; st = 1; end
+        if nd == 0; nd = size(ssn,1); end
     end
 
     
-    % Iterate through all DST events
-    for i = 1:n
+    % Iterate through DST events
+    for i = st:nd
         
         if mplot == false; dst = squeeze(ssn(i,:,:,:)); end
 
         % Initialize video writer
-        if mplot == true; vtitle = '_median_'; else; vtitle = ['_par_',num2str(i)]; end
+        if mplot == true; vtitle = '_median_'; else; vtitle = ['_dst_',org_id(i)]; end
         writerObj = VideoWriter([outpath,'/',season,'/pointwise_',season,vtitle,'.avi']);
         writerObj.FrameRate = 1;
         open(writerObj);

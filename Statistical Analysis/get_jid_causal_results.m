@@ -2,18 +2,21 @@ function get_jid_causal_results(sourcefolder,outfolder,jidplots)
 % Takes a sourcefolder containing .mat files with the summary statistics
 % and time series outputs of causal impact analysis and reshapes the raw
 % matrices in to a struct output file for each participant. Also optionally
-% plots the summary statistics across the JID for a chosen participant.
+% plots the summary statistics across the JID for all individuals.
 %
 % Usage:
 %
-% get_jid_causal_results(sourcefolder,plots)
+% get_jid_causal_results(sourcefolder,outfolder,jidplots)
 %
 % Input:
 % 
 % sourcefolder = a folder path (string) contining .mat files with causal
 %   impact results
 %
-% plots = boolean which determines whethe summary statistcs will be plotted
+% outfolder = a folder path (string) where the reshaped jid causal results
+%   should be exported
+%
+% jidplots = boolean which determines whethe summary statistcs will be plotted
 %   across the JID (true) or not (false) for each participant/file found
 %
 % Output:
@@ -27,8 +30,13 @@ function get_jid_causal_results(sourcefolder,outfolder,jidplots)
 %   SummaryStatsCumulative = same as obove, but the summary statstics are
 %       for cumulative impact instead of average
 %
-%   SeriesOutput = contains a 50x50 cell array for each time series output
-%       with each cell having length = DST chunk size
+%   SeriesOutput = contains the point-wise impact time series resuts from
+%           causal impact analysis in the form of a 50x50 cell array for
+%           each DST event.
+%
+%   SeriesSource = contains the original input target time series used in 
+%           causal impact analysis in the form of a 50x50 cell array for
+%           each DST event.
 %
 %   NControls = the number of controls that were used for analysis
 %

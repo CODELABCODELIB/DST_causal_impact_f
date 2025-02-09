@@ -1,4 +1,4 @@
-function get_prob_matrices(min_n,probplots,sourcefolder)
+function get_prob_matrices(sourcefolder,min_n,probplots)
 % Goes through the binary matrices contining significant pixels for general
 % effect, positive effect, and negative effect of DST and the corresponding first onset of DST
 % effect matrices and creates probability matrices indicating how likely
@@ -10,6 +10,9 @@ function get_prob_matrices(min_n,probplots,sourcefolder)
 % get_prob_matrices(min_n,probplots)
 %
 % Input:
+%
+% sourcefolder = a folder path (string) where .mat files with pooled
+%   causal impact JID data are stored
 %
 % min_n = the minimum number of observations required per pixel in order for
 %   the probability value to be included in probability matrices
@@ -51,7 +54,7 @@ for i = 1:length(binary_idx)
 
 end
 
-save('./probability_matrices.mat',"prob_mats",'onset_mats');
+save([sourcefolder '/probability_matrices.mat'],"prob_mats",'onset_mats');
 
 if probplots
     %% Plots to check binary matrices results

@@ -1,34 +1,35 @@
-function get_jid_parameters(onsett,jidparamplots,sourcefolder,outfolder)
+function get_jid_parameters(sourcefolder,onsett,pplots)
 % Takes a cell array contining structs with outputs of causal impact analysis
 % and uses point-wise effect in the time series outputs to obtain
 % parameters measuring the onset, offset and effect of DST on JID data. 
 %
 % Usage:
 %
-% get_jid_parameters(jidcausal,onsett,jidplots)
+% get_jid_parameters(sourcefolder,outfolder,onsett,jidparamplots)
 %
 % Input:
 %
-% jidcausal = a cell array contining structs with output from causal impact
-%   analysis of sleep data.
+% sourcefolder = a folder path (string) contining .mat files with causal
+%   impact results.
 %
-% onsett = the number of days following DST within which an effect onset is
-%   considered for parametrization (int)
+% onsett = an integer value which determines within how many days a
+%   significant effect onset has to take place in order for it to be
+%   considered for further analysis.
 %
-% jidplots = boolean determining whether to plot parameters across JID for
-%   each participant (true) or not (false)
+% pplots = boolean which determines whether to plot parametrization results
+%   for each pixel of each DST event (true) or not (false).
 %
 % Output:
 %
-% jidparams = For each participant, outputs a struct with the following fields:
+% Saves a JID_parameters.mat file with the following variables:
 % 
-%   .Onset = the first onset (within onsett days threshold) (days)
+%   Onset = the first onset (within onsett days threshold) (days)
 %
-%   .Offset = last offset (days)
+%   Offset = last offset (days)
 %
-%   .PositiveChange = total positive point-wise effect 
+%   PositiveChange = total positive point-wise effect 
 %
-%   .NegativeChange = total negative point-wise effect 
+%   NegativeChange = total negative point-wise effect 
 %
 % *Uses the getparameters function for parameter extraction
 %
@@ -87,7 +88,7 @@ for i = 1:length(SeriesOutput)
     NegativeChange{i} = nedst;
 
     %% Optional Plots %% 
-    if jidparamplots == true && ~isempty(ofdst{1})
+    if pplots == true && ~isempty(ofdst{1})
         
 
         % Take all parameters
@@ -140,6 +141,6 @@ for i = 1:length(SeriesOutput)
 end
 
 % Save results of parametrization
-save([outfolder '/JID_parameters.mat'],'Onset','Offset','PositiveChange','NegativeChange');
+save([sourcefolder '/JID_parameters.mat'],'Onset','Offset','PositiveChange','NegativeChange');
 
 end
