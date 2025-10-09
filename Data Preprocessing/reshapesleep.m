@@ -49,7 +49,6 @@ for i = 1:length(sleepseries) % loop through all participants
 tmp_par = sleepseries{i};
 tmp_shapeddst = [];
 tmp_interpdst = [];
-tmp_hascontrols = [];
 tmp_hasdst = [];
 % Iterate through each row (DST) if participant has not been filtered out by previous step (not empty)
 if ~isempty(tmp_par)
@@ -73,7 +72,7 @@ if ~isempty(tmp_par)
             tmp_nancols = [];
             tmp_filterinfo = [];
             tmp_interpinfo = [];
-            tmp_hasdst{j}  = false;
+            tmp_hasdst{j}  = true;
             
 
             % If any nans found in reshaped data, iterate through each column to check for NaNs
@@ -89,7 +88,7 @@ if ~isempty(tmp_par)
                             % if DST series, filter out whole DST
                              if k == 1; tmp_filter = true; tmp_hasdst{j} = false;
                             % if one of the controls, store the index
-                            else; tmp_nancols = [tmp_nancols k];
+                             else; tmp_nancols = [tmp_nancols k];
                             end
                         else 
                             % if not consecutive, fill using linear interp
