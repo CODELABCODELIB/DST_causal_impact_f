@@ -1,2 +1,5 @@
-# Ignore all .asv files (MATLAB temporary file)
-*.asv
+# R and python temporary files
+*.Rhistory
+*.ipynb_checkpoints
+# Data folder
+data/*
