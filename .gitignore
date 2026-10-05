@@ -2,4 +2,4 @@
 *.Rhistory
 *.ipynb_checkpoints
 # Data folder
-data/*
+data/
