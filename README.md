@@ -1,9 +1,3 @@
----
-editor_options: 
-  markdown: 
-    wrap: sentence
----
-
 # Impact_of_DST_on_real_world_behaviour_2024
 
 This project explores the impact of daiylight-saving time (DST) on real world smarthone behavior utilizing Causal Impact Analysis to model the effect of DST transitions.
